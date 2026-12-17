@@ -98,9 +98,10 @@ class Order(Base):
     id = Column(Integer, primary_key=True)
     code = Column(String(24), unique=True, nullable=False)       # SO-219 / MK-941
     buyer_id = Column(Integer, ForeignKey("users.id"), nullable=False)
-    channel = Column(String(16), default="shop")                 # shop|market
+    channel = Column(String(16), default="shop")                 # shop|market|b2b|contract
     total_rial = Column(Integer, default=0)
     status = Column(String(24), default="processing")            # pending_payment|processing|shipping|delivered|return_requested
+    market_source_ref = Column(String(48), default="")           # شناسه سفارش در بازار خرد — برای ادغام تکراری
     created_at = Column(DateTime, default=datetime.utcnow)
 
     buyer = relationship("User")
@@ -128,6 +129,7 @@ class Reservation(Base):
     qty_kg = Column(Float, default=0)
     hours_left = Column(Integer, default=48)
     status = Column(String(16), default="active")                # active|converted|expired
+    resolved = Column(Boolean, default=False)                    # منقضیِ حل‌شده (تاریخچه) مانع تسویه نیست
     created_at = Column(DateTime, default=datetime.utcnow)
 
     buyer = relationship("User")

@@ -481,3 +481,45 @@ table.dt .no{color:var(--mut2);font-size:.75rem}
 .grid2b .span2rows{grid-row:span 2}
 .demohint{margin-top:14px;font-size:.74rem;color:var(--mut2);text-align:center}
 @media(max-width:560px){.loginwrap .lgvis{display:none}}
+
+/* ═══ نسخه ۳٫۰ — میز کار و صفحات عملیاتی ═══ */
+.pulsec{ display:flex; flex-direction:column; gap:10px; }
+.pulsecard{ background:rgba(255,255,255,.06); border:1px solid rgba(255,255,255,.09); border-radius:14px; padding:12px 16px; }
+.pulsecard .p1{ display:flex; justify-content:space-between; align-items:center; gap:10px; font-size:1.02rem; }
+.pulsecard .p2{ color:#9aa0b5; font-size:.86rem; margin-top:6px; line-height:1.7; }
+.pulsecard .p3{ display:flex; justify-content:space-between; align-items:center; margin-top:10px; gap:8px; flex-wrap:wrap; }
+.ownchip{ background:rgba(167,139,250,.14); color:#c4b5fd; border-radius:12px; padding:3px 12px; font-size:.8rem; }
+.plink{ background:none; border:1px solid rgba(167,139,250,.4); color:#c4b5fd; border-radius:12px; padding:4px 14px; cursor:pointer; font-size:.8rem; }
+.plink:hover{ background:rgba(167,139,250,.12); }
+.wfresh{ display:flex; justify-content:space-between; color:#7c8296; font-size:.74rem; margin-top:10px; border-top:1px dashed rgba(255,255,255,.1); padding-top:8px; }
+.wtable{ width:100%; border-collapse:collapse; font-size:.85rem; }
+.wtable th{ text-align:right; color:#8b90a3; font-weight:600; padding:6px 8px; border-bottom:1px solid rgba(255,255,255,.1); }
+.wtable td{ padding:7px 8px; border-bottom:1px solid rgba(255,255,255,.05); }
+.liqrow{ display:grid; grid-template-columns:repeat(auto-fit,minmax(140px,1fr)); gap:10px; }
+.liqcard{ background:rgba(255,255,255,.05); border-radius:12px; padding:10px 14px; }
+.liqcard .ll{ color:#8b90a3; font-size:.76rem; }
+.liqcard .lv{ font-size:1.05rem; font-weight:800; margin-top:4px; }
+.ln{ color:#7c8296; font-size:.74rem; margin-top:4px; line-height:1.6; }
+.oktext{ color:#6ee7b7; font-size:.9rem; padding:8px 0; }
+.wtext{ color:#9aa0b5; font-size:.86rem; line-height:1.8; margin:6px 0; }
+.wnote{ color:#8b90a3; font-size:.78rem; line-height:1.7; margin-bottom:10px; }
+.errtext{ color:#fca5a5; font-size:.78rem; line-height:1.6; }
+.optabs{ display:flex; gap:8px; flex-wrap:wrap; margin-bottom:14px; }
+.optab{ display:flex; align-items:center; gap:6px; background:rgba(255,255,255,.05); border:1px solid rgba(255,255,255,.1); color:#c9cddc; border-radius:16px; padding:7px 16px; cursor:pointer; font-size:.86rem; }
+.optab.on{ background:linear-gradient(135deg,#7c3aed,#a78bfa); color:#fff; border-color:transparent; font-weight:700; }
+.inlineform{ display:flex; gap:8px; margin-bottom:12px; flex-wrap:wrap; }
+.inlineform.wrap{ align-items:center; }
+.inlineform input, .inlineform select{ background:rgba(255,255,255,.07); border:1px solid rgba(255,255,255,.14); color:#e7e9f2; border-radius:10px; padding:8px 12px; font-size:.86rem; min-width:120px; }
+.inlineform input[type="number"]{ min-width:90px; max-width:130px; }
+.okbtn.sm{ padding:3px 10px; font-size:.76rem; }
+.contractcard{ background:rgba(255,255,255,.05); border-radius:14px; padding:12px 16px; margin-bottom:10px; }
+.contractcard .c1{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; }
+.cstages{ display:flex; flex-wrap:wrap; gap:6px; margin:10px 0; }
+.stage{ font-size:.72rem; color:#7c8296; border:1px solid rgba(255,255,255,.1); border-radius:12px; padding:3px 10px; }
+.stage.done{ background:rgba(110,231,183,.12); color:#6ee7b7; border-color:rgba(110,231,183,.3); }
+.contractcard .c2{ color:#9aa0b5; font-size:.8rem; line-height:1.7; }
+.contractcard .c3{ color:#fcd34d; font-size:.78rem; margin-top:6px; line-height:1.7; }
+.pocard{ background:rgba(255,255,255,.04); border:1px solid rgba(255,255,255,.07); border-radius:14px; padding:12px 16px; margin-bottom:12px; }
+.pocard .p1{ display:flex; gap:10px; align-items:center; flex-wrap:wrap; margin-bottom:8px; font-size:.95rem; }
+.pocard .p2{ color:#8b90a3; font-size:.78rem; margin-top:8px; }
+@media (max-width:760px){ .liqrow{ grid-template-columns:1fr 1fr; } .pulsecard .p1{ flex-direction:column; align-items:flex-start; } }

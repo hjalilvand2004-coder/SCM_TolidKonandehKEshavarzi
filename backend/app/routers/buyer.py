@@ -1,4 +1,4 @@
-"""خریدار — فروشگاه، سبد (رزرو مشترک)، سفارش‌ها، رهگیری بچ، حساب."""
+"""خریدار — فروشگاه، سبد (مرجع واحد رزرو)، سفارش‌ها، رهگیری بچ، حساب."""
 from fastapi import APIRouter, Depends, HTTPException, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
@@ -7,6 +7,8 @@ from ..database import get_db
 from ..deps import require_role
 from ..models import (Batch, Order, OrderItem, Product, Reservation,
                       SortRecord, SystemLog, User)
+from ..models_v3 import InventoryState
+from ..services_v3 import channel_of, move_inventory, sync_product_stock
 
 router = APIRouter(prefix="/api/buyer", tags=["buyer"], dependencies=[Depends(require_role("buyer", "admin"))])
 
@@ -41,16 +43,57 @@ def add_to_cart(body: CartIn, db: Session = Depends(get_db), user: User = Depend
     p = db.get(Product, body.product_id)
     if not p:
         raise HTTPException(status.HTTP_404_NOT_FOUND, "محصول یافت نشد")
+    if p.batch and p.batch.status == "قرنطینه":
+        raise HTTPException(status.HTTP_409_CONFLICT, "این محصول قرنطینه است — تا تعیین تکلیف کیفیت قابل خرید نیست")
+    ttl = channel_of(db, "shop").reserve_ttl_hours  # مهلت رزرو از تنظیمات کانال، نه عدد ثابت
+    st = None
+    if p.batch_id:
+        st = db.query(InventoryState).filter(InventoryState.batch_id == p.batch_id).first()
+        free = st.free_kg if st else p.stock_kg
+        qty = min(5, free)
+        if qty <= 0:
+            raise HTTPException(status.HTTP_409_CONFLICT, "موجودی آزاد برای این محصول تمام شده است")
+        try:
+            move_inventory(db, p.batch_id, "reserve", qty, ref="cart", actor=user.name)
+            sync_product_stock(db, p.batch_id)
+        except PermissionError as e:
+            db.rollback()
+            raise HTTPException(status.HTTP_409_CONFLICT, str(e))
+    else:
+        qty = min(5, p.stock_kg)
     seq = 100 + db.query(Reservation).count() + 1
-    r = Reservation(code=f"RSV-{seq}", buyer_id=user.id, product_id=p.id, qty_kg=min(5, p.stock_kg), hours_left=48, status="active")
+    r = Reservation(code=f"RSV-{seq}", buyer_id=user.id, product_id=p.id, qty_kg=qty,
+                    hours_left=ttl, status="active")
     db.add(r)
     db.commit()
-    return {"message": f"«{p.name}» به سبد اضافه شد — رزرو ۴۸ ساعته ({r.code}) فعال شد", "code": r.code}
+    return {"message": f"«{p.name}» به سبد اضافه شد — رزرو {ttl} ساعته ({r.code}) فعال شد", "code": r.code}
 
 
 @router.post("/cart/checkout")
 def checkout(db: Session = Depends(get_db), user: User = Depends(require_role("buyer", "admin"))):
-    items = db.query(Reservation).filter(Reservation.buyer_id == user.id, Reservation.status == "active").all()
+    """تسویه — رزروهای منقضی مانع قطعی‌سازی‌اند؛ مسیر مجاز: رزرو دوباره یا صف تعیین تکلیف وجه."""
+    ttl = channel_of(db, "shop").reserve_ttl_hours
+    from ..services_v3 import reservation_expired
+    res_all = db.query(Reservation).filter(
+        Reservation.buyer_id == user.id, Reservation.status.in_(["active", "expired"])).all()
+    # هر رزرو منقضی (وضعیت یا زمان) تسویه را مسدود می‌کند — وجه گم نمی‌شود و فروش مازاد رخ نمی‌دهد
+    expired = [r for r in res_all if (r.status == "expired" and not r.resolved)
+               or (r.status == "active" and reservation_expired(r, ttl))]
+    for r in expired:
+        if r.status == "active" and r.product.batch_id:
+            try:
+                move_inventory(db, r.product.batch_id, "release", r.qty_kg, ref=r.code, actor="سیستم")
+                sync_product_stock(db, r.product.batch_id)
+            except Exception:
+                pass
+        r.status = "expired"
+        r.hours_left = 0
+    items = [r for r in res_all if r.status == "active"]
+    if expired:
+        db.commit()
+        raise HTTPException(status.HTTP_409_CONFLICT,
+                            f"رزرو {expired[0].code} منقضی شده است — سفارش قطعی نشد؛ "
+                            "از «رزرو دوباره» استفاده کنید یا وجه به صف تعیین تکلیف می‌رود")
     if not items:
         raise HTTPException(status.HTTP_400_BAD_REQUEST, "سبد خالی است")
     total = sum(i.product.price_rial for i in items)

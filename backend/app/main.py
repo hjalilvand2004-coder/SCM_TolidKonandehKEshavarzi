@@ -1,20 +1,23 @@
-"""نقطه ورود FastAPI — سرویس API + سرو کردن فرانتِ بیلد‌شده."""
+"""نقطه ورود FastAPI — سرویس API + سرو کردن فرانتِ بیلد‌شده. نسخه ۳٫۰ (SRS ۰٫۴)."""
 import os
 
 from fastapi import FastAPI
 from fastapi.middleware.cors import CORSMiddleware
 from fastapi.staticfiles import StaticFiles
+from sqlalchemy import inspect, text
 from starlette.responses import FileResponse
 
 from .config import APP_NAME, APP_VERSION, CORS_ORIGINS, FRONTEND_DIST
-from .database import Base, engine
-from .routers import admin, auth, buyer, producer, supervisor, worker, accountant
+from .database import Base, SessionLocal, engine
+from .routers import (accountant, admin, assistant, auth, buyer, channels,
+                      finance, integration_events, inventory, ops, payroll,
+                      producer, supervisor, workdesk, worker)
 from .seed import seed_if_empty
-from sqlalchemy.orm import Session
-from .database import SessionLocal
+from .seed_v3 import seed_v3_if_empty
 
 app = FastAPI(title=APP_NAME, version=APP_VERSION,
-              description="سامانه مدیریت زنجیره تأمین کشاورزی — FastAPI + SQLAlchemy + JWT + RBAC شش‌نقشی")
+              description="سامانه مدیریت زنجیره تأمین کشاورزی — نسخه عملیاتی ۳٫۰: دفتر کل دوطرفه، "
+                          "مرجع واحد موجودی، پرونده تولید، حقوق و کانال‌های چندگانه (SRS ۰٫۴)")
 
 app.add_middleware(
     CORSMiddleware,
@@ -24,17 +27,37 @@ app.add_middleware(
     allow_headers=["*"],
 )
 
-for r in (auth, admin, producer, supervisor, worker, accountant, buyer):
+for r in (auth, admin, producer, supervisor, worker, accountant, buyer,
+          ops, inventory, finance, payroll, channels, workdesk, assistant,
+          integration_events):
     app.include_router(r.router)
+
+
+def _ensure_columns():
+    """مهاجرت سبک ستون‌های افزوده برای بانک‌های SQLite قدیمی (نسخه ۲٫۱ → ۳٫۰)."""
+    insp = inspect(engine)
+    if "orders" in insp.get_table_names():
+        cols = {c["name"] for c in insp.get_columns("orders")}
+        if "market_source_ref" not in cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE orders ADD COLUMN market_source_ref VARCHAR(48) DEFAULT ''"))
+    if "reservations" in insp.get_table_names():
+        cols = {c["name"] for c in insp.get_columns("reservations")}
+        if "resolved" not in cols:
+            with engine.begin() as conn:
+                conn.execute(text("ALTER TABLE reservations ADD COLUMN resolved BOOLEAN DEFAULT 0"))
 
 
 @app.on_event("startup")
 def on_startup():
     Base.metadata.create_all(bind=engine)
+    _ensure_columns()
     db = SessionLocal()
     try:
-        seeded = seed_if_empty(db)
-        print(f"✅ بانک اطلاعاتی آماده شد — seed نمایشی: {'انجام شد' if seeded else 'موجود بود'}")
+        s1 = seed_if_empty(db)
+        s2 = seed_v3_if_empty(db)
+        print(f"✅ بانک اطلاعاتی آماده شد — seed نمایشی: {'انجام شد' if s1 else 'موجود بود'} | "
+              f"داده عملیاتی v3: {'انجام شد' if s2 else 'موجود بود'}")
     finally:
         db.close()
 
@@ -44,10 +67,14 @@ def health():
     return {"status": "ok", "app": APP_NAME, "version": APP_VERSION}
 
 
-# ── سرو کردن فرانت React بیلد‌شده (اگر frontend/dist موجود باشد) ──
-_dist = os.path.join(os.path.dirname(__file__), "..", "..", FRONTEND_DIST)
-_dist = os.path.normpath(_dist)
-if os.path.isdir(_dist):
+# ── سرو کردن فرانت React بیلد‌شده — مسیرهای کاندید: بسته پرتیبل (app/../web) و مخزن ──
+_here = os.path.dirname(__file__)  # …/app
+_candidates = [
+    os.path.normpath(os.path.join(_here, "..", FRONTEND_DIST)),        # بسته پرتیبل: app/../web
+    os.path.normpath(os.path.join(_here, "..", "..", FRONTEND_DIST)),  # مخزن: ../frontend/dist
+]
+_dist = next((c for c in _candidates if os.path.isdir(c)), "")
+if _dist:
     app.mount("/assets", StaticFiles(directory=os.path.join(_dist, "assets")), name="assets")
 
     @app.get("/{path:path}")

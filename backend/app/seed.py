@@ -100,7 +100,7 @@ def seed_if_empty(db: Session) -> bool:
     db.add_all([
         Reservation(code="RSV-088", buyer_id=users["buyer"].id, product_id=products[0].id, qty_kg=5, hours_left=0, status="converted"),
         Reservation(code="RSV-091", buyer_id=users["buyer"].id, product_id=products[2].id, qty_kg=0.1, hours_left=44, status="active"),
-        Reservation(code="RSV-083", buyer_id=users["buyer"].id, product_id=products[1].id, qty_kg=3, hours_left=0, status="expired"),
+        Reservation(code="RSV-083", buyer_id=users["buyer"].id, product_id=products[1].id, qty_kg=3, hours_left=0, status="expired", resolved=True),
     ])
 
     # ── دوره‌های مالی و اسناد ──

@@ -8,14 +8,19 @@ import SupervisorDash from '../dashboards/SupervisorDash.jsx'
 import WorkerDash from '../dashboards/WorkerDash.jsx'
 import AccountantDash from '../dashboards/AccountantDash.jsx'
 import BuyerDash from '../dashboards/BuyerDash.jsx'
+import WorkDesk from '../pages/WorkDesk.jsx'
+import Ops from '../pages/Ops.jsx'
+
+const DESK_ROLES = ['admin', 'producer', 'accountant', 'supervisor', 'buyer', 'worker']
+const OPS_ROLES = ['admin', 'producer', 'accountant', 'supervisor']
 
 const MENUS = {
-  admin:      { views: AdminDash,      items: [['home', 'پنل مدیریت', '🛡️'], ['users', 'کاربران و نقش‌ها', '👥'], ['integ', 'یکپارچه‌سازی', '🔗'], ['logs', 'لاگ رویدادها', '📜']] },
-  producer:   { views: ProducerDash,   items: [['home', 'داشبورد', '📊'], ['land', 'زمین و تولید', '🗺️'], ['labor', 'کارکرد و دستمزد', '👷'], ['harvest', 'برداشت و بچ', '🍇'], ['shop', 'فروشگاه', '🛒'], ['reports', 'گزارش‌ها', '📈']] },
-  supervisor: { views: SupervisorDash, items: [['plan', 'برنامه برداشت', '🗓️'], ['teams', 'تیم‌ها و ظرفیت', '🧑‍🌾'], ['approve', 'تأیید کارکرد', '✅'], ['quality', 'کیفیت و سورت', '🏷️']] },
-  worker:     { views: WorkerDash,     items: [['today', 'دستور کار امروز', '📋'], ['log', 'ثبت کارکرد', '✍️'], ['pay', 'دستمزد من', '💰']] },
-  accountant: { views: AccountantDash, items: [['periods', 'دوره‌های مالی', '🗓️'], ['costs', 'بهای تمام‌شده', '🧮'], ['vouchers', 'سندها و تعدیل', '🧾'], ['reports', 'گزارش‌های مالی', '📈']] },
-  buyer:      { views: BuyerDash,      items: [['shop', 'فروشگاه', '🛒'], ['orders', 'سفارش‌های من', '📦'], ['track', 'رهگیری محصول', '🔎'], ['account', 'حساب من', '👤']] },
+  admin:      { views: AdminDash,      items: [['desk', 'میز کار', '🧭'], ['home', 'پنل مدیریت', '🛡️'], ['ops', 'عملیات و مالی', '⚙️'], ['users', 'کاربران و نقش‌ها', '👥'], ['integ', 'یکپارچه‌سازی', '🔗'], ['logs', 'لاگ رویدادها', '📜']] },
+  producer:   { views: ProducerDash,   items: [['desk', 'میز کار', '🧭'], ['home', 'داشبورد', '📊'], ['land', 'زمین و تولید', '🗺️'], ['labor', 'کارکرد و دستمزد', '👷'], ['harvest', 'برداشت و بچ', '🍇'], ['ops', 'عملیات و فروش', '⚙️'], ['shop', 'فروشگاه', '🛒'], ['reports', 'گزارش‌ها', '📈']] },
+  supervisor: { views: SupervisorDash, items: [['desk', 'میز کار', '🧭'], ['plan', 'برنامه برداشت', '🗓️'], ['teams', 'تیم‌ها و ظرفیت', '🧑‍🌾'], ['approve', 'تأیید کارکرد', '✅'], ['ops', 'انبار و قرارداد', '⚙️'], ['quality', 'کیفیت و سورت', '🏷️']] },
+  worker:     { views: WorkerDash,     items: [['desk', 'میز کار من', '🧭'], ['today', 'دستور کار امروز', '📋'], ['log', 'ثبت کارکرد', '✍️'], ['pay', 'دستمزد من', '💰']] },
+  accountant: { views: AccountantDash, items: [['desk', 'میز کار', '🧭'], ['periods', 'دوره‌های مالی', '🗓️'], ['ops', 'دفتر و حقوق', '⚙️'], ['costs', 'بهای تمام‌شده', '🧮'], ['vouchers', 'سندها و تعدیل', '🧾'], ['reports', 'گزارش‌های مالی', '📈']] },
+  buyer:      { views: BuyerDash,      items: [['desk', 'میز کار من', '🧭'], ['shop', 'فروشگاه', '🛒'], ['orders', 'سفارش‌های من', '📦'], ['track', 'رهگیری محصول', '🔎'], ['account', 'حساب من', '👤']] },
 }
 
 export default function AppShell() {
@@ -66,5 +71,7 @@ export default function AppShell() {
 }
 
 function Dash({ view, role, Views }) {
+  if (view === 'desk') return <WorkDesk role={role} />
+  if (view === 'ops') return <Ops role={role} />
   return <Views view={view} role={role} />
 }
