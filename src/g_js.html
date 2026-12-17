@@ -1,0 +1,313 @@
+<div class="toastbox" id="toastbox"></div>
+<script>
+/* ───────── کشتیار۳۶۰ نسخه ۲٫۰ — موتور نقش‌محور پرتیبل ───────── */
+'use strict';
+
+/* ── آسمان پرستاره ── */
+(function stars(){
+  const cv = document.getElementById('stars'), ctx = cv.getContext('2d');
+  let W, H, arr = [];
+  const COLORS = ['#ffffff','#ffffff','#ffffff','#a78bfa','#f472b6','#38bdf8'];
+  function build(){
+    W = cv.width = innerWidth; H = cv.height = innerHeight;
+    arr = Array.from({length: Math.min(210, W*H/9000)}, () => ({
+      x: Math.random()*W, y: Math.random()*H,
+      r: Math.random()*1.5+.4, tw: Math.random()*Math.PI*2,
+      sp: .4+Math.random()*1.4, c: COLORS[Math.floor(Math.random()*COLORS.length)]
+    }));
+  }
+  function tick(t){
+    ctx.clearRect(0,0,W,H);
+    for(const s of arr){
+      const a = .25 + .75*Math.abs(Math.sin(s.tw + t*.001*s.sp));
+      ctx.globalAlpha = a; ctx.fillStyle = s.c;
+      ctx.beginPath(); ctx.arc(s.x, s.y, s.r, 0, 6.283); ctx.fill();
+    }
+    ctx.globalAlpha = 1; requestAnimationFrame(tick);
+  }
+  build(); addEventListener('resize', build); requestAnimationFrame(tick);
+})();
+
+/* ── اعداد فارسی ── */
+const FA = '۰۱۲۳۴۵۶۷۸۹';
+const fa = n => String(n).replace(/\d/g, d => FA[+d]);
+const toEn = s => String(s).replace(/[۰-۹]/g, d => FA.indexOf(d));
+
+/* ── تعریف نقش‌ها ── */
+const ROLES = {
+  admin:      {name:'مدیر سامانه', user:'داریوش نظری', icon:'🛡️', greet:'کنترل کامل کاربران، نقش‌ها و یکپارچه‌سازی‌ها',
+               menu:[['ahome','پنل مدیریت','🛡️'],['users','کاربران و نقش‌ها','👥'],['integ','یکپارچه‌سازی','🔗'],['alogs','لاگ رویدادها','📜']]},
+  producer:   {name:'مدیر مزرعه (تولیدکننده)', user:'مهدی رستمی', icon:'🌾', greet:'نمای کامل زنجیره تولید در اختیار شماست',
+               menu:[['dash','داشبورد','📊'],['land','زمین و تولید','🗺️'],['labor','کارکرد و دستمزد','👷'],['harvest','برداشت و بچ','🍇'],['shop','فروشگاه','🛒'],['reports','گزارش‌ها','📈']]},
+  supervisor: {name:'سرپرست برداشت', user:'سارا محمدی', icon:'🧺', greet:'برنامه برداشت، تیم‌ها و تأیید کارکرد',
+               menu:[['splan','برنامه برداشت','🗓️'],['steams','تیم‌ها و ظرفیت','🧑‍🌾'],['sapprove','تأیید کارکرد','✅'],['squal','کیفیت و سورت','🏷️']]},
+  worker:     {name:'کارگر', user:'رضا کریمی', icon:'👷', greet:'دستور کارهای امروز و کارکردهای شما',
+               menu:[['wtoday','دستور کار امروز','📋'],['wlog','ثبت کارکرد','✍️'],['wpay','دستمزد من','💰']]},
+  accountant: {name:'حسابدار', user:'نیلوفر حسینی', icon:'🧾', greet:'دوره‌های مالی، بهای تمام‌شده و سندها',
+               menu:[['periods','دوره‌های مالی','🗓️'],['acosts','بهای تمام‌شده','🧮'],['vouchers','سندها و تعدیل','🧾'],['afin','گزارش‌های مالی','📈']]},
+  buyer:      {name:'خریدار', user:'علی احمدی', icon:'🛍️', greet:'ویترین فروشگاه، سفارش‌ها و رهگیری',
+               menu:[['bshop','فروشگاه','🛒'],['borders','سفارش‌های من','📦'],['btrack','رهگیری محصول','🔎'],['bacc','حساب من','👤']]}
+};
+let selRole = 'admin', curKey = 'admin';
+
+/* ── مسیریابی صفحه‌ها ── */
+function go(page){
+  document.querySelectorAll('.page').forEach(p => p.classList.remove('on'));
+  document.getElementById('page-' + page).classList.add('on');
+  document.querySelectorAll('nav .nl').forEach((a,i) => a.classList.toggle('active', i === (page==='landing'?0 : page==='login'?4 : -1)));
+  if(page === 'landing'){ window.scrollTo(0,0); runCounters(); }
+  if(page === 'login'){ window.scrollTo(0,0); }
+}
+function jump(id){
+  go('landing');
+  requestAnimationFrame(() => {
+    const el = document.getElementById(id);
+    if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+  });
+}
+function loginAs(key){
+  selRole = key;
+  document.querySelectorAll('#rolechips .rc').forEach(x => x.classList.toggle('sel', x.dataset.role === key));
+  document.getElementById('lg-user').value = '۰۹۱۲ ۳۴۵ ۶۷۸۹';
+  document.getElementById('lg-pass').value = 'demo1234';
+  go('login');
+  toast('نقش «' + ROLES[key].name + '» از قبل انتخاب شد — فقط دکمه ورود را بزنید', 'ok');
+}
+(location.hash === '#/login') ? go('login') : go('landing');
+
+/* ── شمارنده متحرک ── */
+function runCounters(scope){
+  (scope || document).querySelectorAll('[data-count]').forEach(el => {
+    if(el.__done) return; el.__done = true;
+    const target = parseFloat(el.dataset.count), dec = +(el.dataset.dec || 0), t0 = performance.now();
+    (function step(t){
+      const p = Math.min(1, (t - t0) / 1300), e = 1 - Math.pow(1 - p, 3);
+      el.textContent = fa((target * e).toFixed(dec));
+      if(p < 1) requestAnimationFrame(step);
+    })(t0);
+  });
+}
+
+/* ── توست ── */
+function toast(msg, kind){
+  const box = document.getElementById('toastbox'), el = document.createElement('div');
+  el.className = 'toast ' + (kind || 'info');
+  el.innerHTML = '<span class="ic">' + (kind === 'ok' ? '✅' : kind === 'warn' ? '⚠️' : 'ℹ️') + '</span><span>' + msg + '</span>';
+  box.appendChild(el);
+  setTimeout(() => { el.classList.add('hide'); setTimeout(() => el.remove(), 450); }, 3600);
+}
+
+/* ── لاگین ── */
+function lgTab(t){
+  document.getElementById('tab-login').classList.toggle('on', t === 'login');
+  document.getElementById('tab-reg').classList.toggle('on', t === 'reg');
+  document.getElementById('lg-login').style.display = t === 'login' ? '' : 'none';
+  document.getElementById('lg-reg').style.display = t === 'reg' ? '' : 'none';
+}
+document.querySelectorAll('#rolechips .rc').forEach(b => {
+  b.addEventListener('click', () => {
+    selRole = b.dataset.role;
+    document.querySelectorAll('#rolechips .rc').forEach(x => x.classList.remove('sel'));
+    b.classList.add('sel');
+    document.getElementById('lg-user').value = '۰۹۱۲ ۳۴۵ ۶۷۸۹';
+    document.getElementById('lg-pass').value = 'demo1234';
+    toast('نقش «' + ROLES[selRole].name + '» انتخاب شد — حساب نمایشی آماده است', 'ok');
+  });
+});
+function doLogin(){
+  const ui = document.getElementById('lg-user'), pi = document.getElementById('lg-pass');
+  if(!ui.value.trim()) ui.value = '۰۹۱۲ ۳۴۵ ۶۷۸۹';
+  if(!pi.value.trim()) pi.value = 'demo1234';
+  const btn = document.getElementById('lg-submit');
+  btn.innerHTML = '<span class="loading"></span> در حال ورود…'; btn.disabled = true;
+  setTimeout(() => { btn.innerHTML = '✅ خوش آمدید'; setTimeout(enterApp, 500); }, 900);
+}
+function doReg(){
+  const n = document.getElementById('rg-name').value.trim();
+  if(!n){ toast('نام خود را وارد کنید', 'warn'); return; }
+  ROLES.buyer.user = n;
+  const btn = document.getElementById('rg-submit');
+  btn.innerHTML = '<span class="loading"></span> در حال ایجاد…'; btn.disabled = true;
+  selRole = 'buyer';
+  setTimeout(() => { btn.innerHTML = '✅ ساخته شد'; setTimeout(enterApp, 500); }, 900);
+}
+function enterApp(){
+  curKey = selRole;
+  const R = ROLES[curKey];
+  document.body.dataset.role = curKey;
+  document.getElementById('uc-name').textContent = R.user;
+  document.getElementById('uc-role').textContent = R.name;
+  document.getElementById('uc-av').textContent = R.user[0];
+  document.getElementById('sb-role').textContent = 'پنل ' + R.name;
+  document.getElementById('rolebadge').textContent = 'نقش: ' + R.name;
+  document.getElementById('smenu').innerHTML = R.menu.map(m =>
+    '<button class="si" data-v="' + m[0] + '"><span class="em">' + m[2] + '</span><span class="lbl">' + m[1] + '</span></button>'
+  ).join('');
+  document.querySelectorAll('#smenu .si').forEach(b => b.addEventListener('click', () => showView(b.dataset.v)));
+  const g = document.getElementById('greet'), g2 = document.getElementById('greet2');
+  if(g){ g.textContent = 'سلام، ' + R.user + ' 👋'; g2.textContent = R.greet + ' — چهارشنبه ۲۵ آذر ۱۴۰۵'; }
+  document.getElementById('lg-submit').innerHTML = 'ورود به سامانه';
+  document.getElementById('lg-submit').disabled = false;
+  document.getElementById('rg-submit').innerHTML = 'ایجاد حساب نمایشی (نقش خریدار)';
+  document.getElementById('rg-submit').disabled = false;
+  go('app');
+  showView(R.menu[0][0]);
+  toast('خوش آمدید، ' + R.user + ' — نقش: ' + R.name, 'ok');
+}
+function logout(){
+  document.body.removeAttribute('data-role');
+  go('landing');
+  toast('از حساب خارج شدید — می‌توانید با نقش دیگری وارد شوید', 'info');
+}
+
+/* ── ناوبری ویوها ── */
+function showView(v){
+  document.querySelectorAll('#smenu .si').forEach(b => b.classList.toggle('on', b.dataset.v === v));
+  document.querySelectorAll('#page-app .view').forEach(x => x.classList.remove('on'));
+  const el = document.getElementById('v-' + v);
+  if(el){
+    el.classList.remove('on'); void el.offsetWidth; el.classList.add('on');
+    el.querySelectorAll('[data-count]').forEach(x => x.__done = false);
+    setTimeout(() => runCounters(el), 80);
+  }
+}
+
+/* ── تأیید عمومی ── */
+function approve(btn, what){
+  const chip = btn.closest('tr').querySelector('td .chip');
+  if(chip){ chip.className = 'chip grn'; chip.textContent = 'تأییدشده'; }
+  btn.outerHTML = '<span class="no">—</span>';
+  toast(what + ' تأیید شد ✅', 'ok');
+}
+function approveAll(){
+  let n = 0;
+  document.querySelectorAll('#v-sapprove tbody tr').forEach(tr => {
+    const cb = tr.querySelector('input[type="checkbox"]');
+    if(cb && cb.checked){
+      n++;
+      const chip = tr.querySelector('td .chip');
+      if(chip){ chip.className = 'chip grn'; chip.textContent = 'تأییدشده'; }
+      const btn = tr.querySelector('.okbtn');
+      if(btn) btn.outerHTML = '<span class="no">—</span>';
+    }
+  });
+  toast(n ? fa(n) + ' کارکرد انتخاب‌شده تأیید شد ✅' : 'موردی انتخاب نشده است', n ? 'ok' : 'warn');
+}
+function lockPeriod(btn, name){
+  const chip = btn.closest('tr').querySelector('td .chip');
+  if(chip){ chip.className = 'chip vio'; chip.textContent = 'قفل‌شده'; }
+  btn.outerHTML = '<span class="no">قفل شد 🔒</span>';
+  toast('دوره ' + name + ' قفل شد — اصلاح فقط با سند تعدیل', 'ok');
+}
+
+/* ── ورودی: دستور کار جدید (تولیدکننده) ── */
+let woSeq = 44;
+function addWorkOrder(){
+  const op = document.getElementById('wo-op').value, plot = document.getElementById('wo-plot').value.split(' — ')[0];
+  const date = document.getElementById('wo-date').value.trim() || '۲۹ آذر', crew = document.getElementById('wo-crew').value.trim() || '۴ نفر';
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>WO-۰' + fa(woSeq++) + '</td><td>' + op + '</td><td>' + plot + '</td><td>' + date + '</td><td>' + crew + '</td><td><span class="chip amb">در انتظار تأیید</span></td><td><button class="okbtn" onclick="approve(this,\'دستور کار جدید\')">تأیید</button></td>';
+  document.getElementById('wo-body').prepend(tr);
+  toast('دستور کار «' + op + ' — ' + plot + '» ثبت شد و برای تأیید ارسال گردید', 'ok');
+}
+
+/* ── ورودی: ایجاد کاربر (مدیر سامانه) ── */
+const ROLECLS = {'تولیدکننده':'grn','سرپرست برداشت':'sky','کارگر':'teal','حسابدار':'amb','خریدار':'pink','مدیر سامانه':'vio'};
+function addUser(){
+  const name = document.getElementById('nu-name').value.trim();
+  const role = document.getElementById('nu-role').value;
+  const mob = document.getElementById('nu-mobile').value.trim() || '۰۹۱۲ ۰۰۰ ۰۰۰۰';
+  if(!name){ toast('نام کاربر را وارد کنید', 'warn'); return; }
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + name + '</td><td><span class="chip ' + (ROLECLS[role] || 'vio') + '">' + role + '</span></td><td>' + mob + '</td><td><span class="chip grn">فعال</span></td><td>همین حالا</td>';
+  document.getElementById('users-body').prepend(tr);
+  document.getElementById('nu-name').value = ''; document.getElementById('nu-mobile').value = '';
+  toast('کاربر «' + name + '» با نقش ' + role + ' ایجاد شد و دعوت‌نامه ارسال شد', 'ok');
+}
+
+/* ── ورودی: ثبت تیم برداشت (سرپرست) ── */
+let tmSeq = 0;
+function addTeam(){
+  const name = document.getElementById('tm-name').value.trim() || 'تیم جدید';
+  const plot = document.getElementById('tm-plot').value;
+  const n = Math.min(8, Math.max(1, parseInt(toEn(document.getElementById('tm-count').value)) || 4));
+  const slot = document.getElementById('newteamslot');
+  const gid = 'rgt' + (tmSeq++);
+  const dash = Math.round(164 * n / 8);
+  slot.style.display = '';
+  slot.innerHTML = '<svg width="64" height="64" viewBox="0 0 64 64"><circle cx="32" cy="32" r="26" fill="none" stroke="rgba(255,255,255,.09)" stroke-width="7"/><circle cx="32" cy="32" r="26" fill="none" stroke="url(#' + gid + ')" stroke-width="7" stroke-dasharray="' + dash + ' 164" stroke-linecap="round"/><defs><linearGradient id="' + gid + '" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient></defs></svg><div><div class="rt">' + name + ' — ' + plot.split(' — ')[0] + '</div><div class="rs">' + fa(n) + ' نیرو ثبت شد • در انتظار تأیید نیروها</div></div>';
+  toast('تیم «' + name + '» با ' + fa(n) + ' نیرو برای ' + plot.split(' — ')[0] + ' ثبت شد', 'ok');
+}
+
+/* ── ورودی: ثبت کارکرد (کارگر) ── */
+function addWorklog(){
+  const type = document.getElementById('wl-type').value;
+  const amount = document.getElementById('wl-amount').value.trim() || '۱ روز';
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>۲۵ آذر</td><td>' + type.split(' — ')[1] + '</td><td>' + amount + '</td><td>—</td><td><span class="chip amb">در انتظار تأیید سرپرست</span></td>';
+  document.getElementById('wlog-body').prepend(tr);
+  toast('کارکرد شما ثبت شد و برای تأیید به سرپرست ارسال گردید', 'ok');
+}
+
+/* ── ورودی: سند تعدیل (حسابدار) ── */
+let vcSeq = 85;
+function addVoucher(){
+  const desc = document.getElementById('vc-desc').value.trim();
+  const amount = document.getElementById('vc-amount').value.trim() || '۱۵٬۰۰۰٬۰۰۰';
+  const ref = document.getElementById('vc-ref').value;
+  if(!desc){ toast('شرح سند را وارد کنید', 'warn'); return; }
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>VC-۰' + fa(vcSeq++) + '</td><td><span class="chip amb">تعدیل</span></td><td>' + desc + '</td><td>+' + amount + '</td><td><span class="chip sky">ثبت‌شده — ' + ref.split(' ')[0] + '</span></td>';
+  document.getElementById('voucher-body').prepend(tr);
+  document.getElementById('vc-desc').value = ''; document.getElementById('vc-amount').value = '';
+  toast('سند تعدیل «' + desc + '» ثبت شد و در بهای تمام‌شده لحاظ می‌گردد', 'ok');
+}
+
+/* ── ورودی: ثبت سورت (سرپرست) ── */
+const GRD = {'درجه یک':'grn','درجه دو':'vio','صناعتی':'amb'};
+function addSort(){
+  const batch = document.getElementById('sq-batch').value.split(' — ')[0];
+  const grade = document.getElementById('sq-grade').value;
+  const w = document.getElementById('sq-weight').value.trim() || '۳۰۰';
+  const tr = document.createElement('tr');
+  tr.innerHTML = '<td>' + batch + '</td><td><span class="chip ' + GRD[grade] + '">' + grade + '</span></td><td>' + w + ' کیلو</td><td>PK-۰۳۶</td><td><span class="chip sky">تازه ثبت‌شده</span></td>';
+  document.getElementById('sort-body').prepend(tr);
+  document.getElementById('sq-weight').value = '';
+  toast('سورت ' + batch + ' ثبت شد — موجودی قابل فروش به‌روزرسانی شد', 'ok');
+}
+
+/* ── خریدار: سبد، تسویه، مرجوعی، رهگیری ── */
+let cartN = 3, cartSum = 5290000;
+function faMoney(n){ return fa(n.toLocaleString('en-US').replace(/,/g, '٬')); }
+function addToCart(name){
+  cartN++; cartSum += 720000;
+  document.getElementById('cartn').textContent = fa(cartN);
+  document.getElementById('cartsum').textContent = fa(cartN) + ' قلم • ' + faMoney(cartSum) + ' ریال';
+  toast('«' + name + '» به سبد اضافه شد — رزرو ۴۸ ساعته فعال شد', 'ok');
+}
+function checkout(){ toast('پرداخت نمایشی انجام شد — سفارش SO-۲۲۳ ثبت و رزرو به سفارش تبدیل شد', 'ok'); }
+function requestReturn(btn, code){
+  const chip = btn.closest('tr').querySelector('td .chip');
+  if(chip){ chip.className = 'chip amb'; chip.textContent = 'درخواست مرجوعی'; }
+  btn.outerHTML = '<span class="no">ثبت شد</span>';
+  toast('درخواست مرجوعی ' + code + ' ثبت شد — در انتظار تأیید کیفیت', 'info');
+}
+function trackBatch(){
+  const code = toEn(document.getElementById('tr-code').value).toUpperCase().replace(/\s/g, '');
+  const res = document.getElementById('track-result'), emp = document.getElementById('track-empty');
+  if(!code){ toast('کد بچ را وارد کنید', 'warn'); return; }
+  if(code.includes('017')){
+    res.style.display = ''; emp.style.display = 'none';
+    res.classList.remove('on'); void res.offsetWidth;
+    toast('بچ B-1405-۰۱۷ تأیید شد — مسیر کامل از قطعه A3 تا تحویل شما', 'ok');
+  } else {
+    emp.style.display = ''; res.style.display = 'none';
+    toast('این کد در دیتای نمایشی یافت نشد — با کد نمونه B-1405-017 امتحان کنید', 'warn');
+  }
+}
+
+/* ── شروع ── */
+runCounters();
+</script>
+</body>
+</html>

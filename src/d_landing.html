@@ -1,0 +1,196 @@
+</style>
+</head>
+<body>
+
+<canvas id="stars"></canvas>
+<div class="nebula n1"></div><div class="nebula n2"></div><div class="nebula n3"></div>
+<div class="pagegrid"></div>
+
+<!-- ═════════════ صفحه لندینگ ═════════════ -->
+<div class="page" id="page-landing">
+<nav class="top">
+  <div class="navcard">
+    <a class="logo" href="#/" onclick="go('landing');return false">
+      <span class="lg">🌾</span>
+      <span><span class="ttl">کشتیار۳۶۰</span><small>زنجیره تأمین کشاورزی</small></span>
+    </a>
+    <a href="#/" class="nl active">خانه</a>
+    <a href="#/features" class="nl" onclick="jump('features')">امکانات</a>
+    <a href="#/roles" class="nl" onclick="jump('roles')">نقش‌ها</a>
+    <a href="#/shop" class="nl" onclick="jump('shop')">فروشگاه</a>
+    <a href="#/login" class="nl" onclick="go('login')">🔐 ورود</a>
+    <span class="badgepill verpill"><span class="dotlive"></span>نسخه ۲٫۰ • پرتیبل • ۶ نقش</span>
+  </div>
+</nav>
+
+<header class="hero wrap">
+  <div class="hero-copy">
+    <span class="badgepill fadein"><span class="dotlive"></span>نسخه ۲٫۰ • دیتای نمایشی ● داشبورد اختصاصی ۶ نقش</span>
+    <h1 class="fadein" style="animation-delay:.1s">مدیریت زنجیره تأمین<br><span class="gradtext hero2">کشاورزی و باغداری ۳۶۰</span></h1>
+    <p class="sub fadein" style="animation-delay:.2s">از تأمین زمین و نهاده تا کارکرد نیروها، برداشت بچ‌دار، فروش آنلاین و تحویل — همه در یک سامانه فارسی و راست‌به‌چپ. هر بازیگر، داشبورد و ورودی اختصاصی خودش را دارد؛ نسخه پرتیبل بدون نصب و بدون نیاز به پایتون.</p>
+    <div class="hero-cta fadein" style="animation-delay:.3s">
+      <button class="btn grad" onclick="go('login')">شروع تجربه <span>←</span></button>
+      <button class="btn outline" onclick="jump('roles')">🎭 داشبورد نقش‌ها</button>
+      <button class="btn ghost" onclick="jump('features')">مشاهده ماژول‌ها</button>
+    </div>
+    <div class="deadline fadein" style="animation-delay:.4s"><span class="clk">⏳</span><span>مهلت ثبت‌نام پایلوت: <span class="fa-num">1405-10-01</span></span></div>
+  </div>
+  <div class="hero-vis">
+    <div class="halo"></div>
+    <div class="orbit o1"></div><div class="orbit o2"></div><div class="orbit o3"></div>
+    <div class="orb p1"><b></b></div><div class="orb p2"><b></b></div><div class="orb p3"><b></b></div><div class="orb p4"><b></b></div>
+    <span class="sparkle" style="top:12%;right:6%">✨</span>
+    <span class="sparkle" style="top:60%;left:8%;animation-delay:1.2s">✨</span>
+    <span class="sparkle" style="bottom:6%;right:14%;animation-delay:2s">✨</span>
+    <div class="floatchip f1">✅ بچ <b>B-1405-۰۱۷</b> رهگیری شد</div>
+    <div class="floatchip f2">🚚 محموله ۸۵٪ مسیر تحویل</div>
+    <div class="floatchip f3">🤖 دستیار: ۲ پیشنهاد فعال</div>
+    <div class="livecard glass gb">
+      <div class="livehead">
+        <div><div class="t">داشبورد زنده مزرعه</div><div class="s">به‌روزرسانی لحظه‌ای • زرین‌دشت</div></div>
+        <div class="ic">🌾</div>
+      </div>
+      <div class="livebox">
+        <div class="statbox"><b class="pink">۱۲</b><span>قطعه در تولید</span></div>
+        <div class="statbox"><b class="sky">۲۳</b><span>سفارش باز</span></div>
+      </div>
+      <div class="minibars">
+        <i style="height:35%;animation-delay:.1s"></i><i style="height:52%;animation-delay:.18s"></i>
+        <i style="height:78%;animation-delay:.26s"></i><i style="height:60%;animation-delay:.34s"></i>
+        <i style="height:88%;animation-delay:.42s"></i><i style="height:70%;animation-delay:.5s"></i>
+      </div>
+    </div>
+  </div>
+</header>
+
+<div class="wrap">
+  <div class="statsbar glass fadein">
+    <div class="st"><b class="gradtext" data-count="4">۰</b><span>مزرعه فعال</span></div>
+    <div class="st"><b class="gradtext" data-count="12">۰</b><span>قطعه در تولید</span></div>
+    <div class="st"><b class="gradtext" data-count="860">۰</b><span>تن برداشت فصل</span></div>
+    <div class="st"><b class="gradtext" data-count="6">۰</b><span>نقش با داشبورد اختصاصی</span></div>
+    <div class="st"><b class="gradtext" data-count="98">۰</b><span>٪ رهگیری بچ</span></div>
+  </div>
+</div>
+
+<section class="sec wrap" id="roles">
+  <div class="sechead">
+    <h2>برای هر بازیگر، یک داشبورد اختصاصی</h2>
+    <p>شش نقش با دسترسی و ورودی‌های متفاوت — از مدیریت کاربران و یکپارچه‌سازی تا ثبت کارکرد روزانه و رهگیری سفارش. روی هر کارت بزنید و همان نقش را تجربه کنید.</p>
+  </div>
+  <div class="rolegrid">
+    <div class="rolecard glass" style="--ra1:#a78bfa;--ra2:#7c3aed">
+      <div class="ric">🛡️</div><h3>مدیر سامانه</h3><div class="rsub">کنترل و پایش کل سامانه</div>
+      <ul><li>مدیریت کاربران و نقش‌ها (RBAC)</li><li>سلامت اتصال‌ها و صف خروجی</li><li>لاگ رویدادها و پایش فرم‌ها</li></ul>
+      <button class="ropen" onclick="loginAs('admin')">ورود با این نقش</button>
+    </div>
+    <div class="rolecard glass gb" style="--ra1:#34d399;--ra2:#059669">
+      <div class="ric">🌾</div><h3>تولیدکننده / مدیر مزرعه</h3><div class="rsub">مالک کامل زنجیره تولید</div>
+      <ul><li>زمین، پرونده تولید و دستور کار</li><li>کارکرد، برداشت بچ‌دار و فروشگاه</li><li>گزارش بهای تمام‌شده و دستیار</li></ul>
+      <button class="ropen" onclick="loginAs('producer')">ورود با این نقش</button>
+    </div>
+    <div class="rolecard glass" style="--ra1:#38bdf8;--ra2:#0284c7">
+      <div class="ric">🧺</div><h3>سرپرست برداشت</h3><div class="rsub">اجرای برنامه برداشت</div>
+      <ul><li>برنامه برداشت هفتگی و تیم‌ها</li><li>تأیید کارکرد روزانه نیروها</li><li>درجه کیفی و کنترل سورت</li></ul>
+      <button class="ropen" onclick="loginAs('supervisor')">ورود با این نقش</button>
+    </div>
+    <div class="rolecard glass" style="--ra1:#2dd4bf;--ra2:#0d9488">
+      <div class="ric">👷</div><h3>کارگر</h3><div class="rsub">ساده، سریع و شفاف</div>
+      <ul><li>دستور کارهای امروز</li><li>ثبت کارکرد روزانه و مقداری</li><li>دستمزد تأییدشده دوره</li></ul>
+      <button class="ropen" onclick="loginAs('worker')">ورود با این نقش</button>
+    </div>
+    <div class="rolecard glass" style="--ra1:#fbbf24;--ra2:#d97706">
+      <div class="ric">🧾</div><h3>حسابدار</h3><div class="rsub">مالی و کنترل دوره</div>
+      <ul><li>قفل دوره مالی و سند تعدیل</li><li>بهای تمام‌شده به تفکیک قطعه</li><li>گزارش‌ها و خروجی اکسل</li></ul>
+      <button class="ropen" onclick="loginAs('accountant')">ورود با این نقش</button>
+    </div>
+    <div class="rolecard glass" style="--ra1:#f472b6;--ra2:#db2777">
+      <div class="ric">🛍️</div><h3>خریدار</h3><div class="rsub">فروشگاه و رهگیری سفارش</div>
+      <ul><li>سبد خرید و حساب خریدار</li><li>رهگیری محصول با کد بچ</li><li>درخواست مرجوعی کنترل‌شده</li></ul>
+      <button class="ropen" onclick="loginAs('buyer')">ورود با این نقش</button>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap" id="features">
+  <div class="sechead">
+    <h2>چرا کشتیار۳۶۰؟</h2>
+    <p>شش ماژول یکپارچه که زنجیره کامل تولیدکننده را پوشش می‌دهند؛ هر دسته داده فقط یک مسئول دارد و همه‌چیز به پرونده تولید و بچ وصل است.</p>
+  </div>
+  <div class="featgrid">
+    <div class="feat glass gb"><span class="fic" style="background:var(--gradGrn);box-shadow:0 8px 24px rgba(52,211,153,.35)">🗺️</span><h3>زمین و پرونده تولید</h3><p>ثبت مزرعه، قطعه و رقم؛ برنامه فصل تولید، دستور کار و پیگیری پیشرفت هر قطعه با نقطه و محدوده روی نقشه.</p><span class="chip grn tagline">پایلوت</span></div>
+    <div class="feat glass"><span class="fic" style="background:var(--gradSky);box-shadow:0 8px 24px rgba(56,189,248,.35)">👷</span><h3>کارکرد و دستمزد</h3><p>ثبت کارکرد روزمزد، مقداری و ساعت ماشین‌آلات؛ تأیید سرپرست، قفل دوره مالی و تفکیک خروجی حقوق از پیمان.</p><span class="chip sky tagline">پایلوت</span></div>
+    <div class="feat glass gb" style="--grad:linear-gradient(135deg,#a78bfa,#7c3aed)"><span class="fic" style="background:var(--gradVio);box-shadow:0 8px 24px rgba(167,139,250,.35)">🍇</span><h3>برداشت و رهگیری بچ</h3><p>برداشت با درجه کیفی، سورت و بسته‌بندی؛ رهگیری دوطرفه سفارش ↔ بچ ↔ قطعه تا لحظه تحویل.</p><span class="chip vio tagline">پایلوت</span></div>
+    <div class="feat glass"><span class="fic" style="background:var(--gradPink);box-shadow:0 8px 24px rgba(244,114,182,.35)">🛒</span><h3>فروشگاه چندکاناله</h3><p>فروشگاه اختصاصی با حساب خریدار، فروش بازار خرد و رزرو مشترک ظرفیت — بدون هیچ‌گاه بیشتر از قابل فروش.</p><span class="chip pink tagline">پایلوت</span></div>
+    <div class="feat glass"><span class="fic" style="background:var(--gradAmb);box-shadow:0 8px 24px rgba(251,191,36,.35)">🔗</span><h3>یکپارچه‌سازی امن</h3><p>اتصال بک‌اند به بک‌اند با SSO، CLM، لجستیک و موجودی؛ صف پایدار با تلاش مجدد و وضعیت شفاف «در انتظار همگام‌سازی».</p><span class="chip amb tagline">نسخه ۱٫۰</span></div>
+    <div class="feat glass gb"><span class="fic" style="background:var(--grad);box-shadow:0 8px 24px rgba(167,139,250,.4)">🤖</span><h3>دستیار هوشمند</h3><p>پاسخ مستند به «کدام قطعه برای برداشت هفته آینده نیروی کافی ندارد؟» — فقط توضیح و پیشنهاد؛ بدون خرید، رزرو یا تغییر قیمت.</p><span class="chip vio tagline">مرز اختیار مشخص</span></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="shop">
+  <div class="sechead">
+    <h2>محصولات فصل برداشت</h2>
+    <p>نمونه ویترین فروشگاه پایلوت — هر قلم به بچ تولید و قطعه مبدأ متصل است و رهگیری می‌شود.</p>
+  </div>
+  <div class="prodrow">
+    <div class="prod glass gb"><div class="pemoji">🍎</div><h3>انار ساوه — درجه یک</h3><span class="chip grn" style="margin-top:6px">بچ B-1405-۰۱۷</span><div class="row2"><span class="chip vio">۵ کیلویی</span><span class="chip sky">سردخانه</span></div><div class="meta"><span class="price">۱٬۴۸۰٬۰۰۰ ریال</span><span>۲٫۴ تن موجود</span></div></div>
+    <div class="prod glass"><div class="pemoji">🍎</div><h3>انار ساوه — درجه دو</h3><span class="chip vio" style="margin-top:6px">بچ B-1405-۰۱۸</span><div class="row2"><span class="chip vio">۱۰ کیلویی</span><span class="chip amb">فروش مستقیم</span></div><div class="meta"><span class="price">۹۶۰٬۰۰۰ ریال</span><span>۱٫۱ تن موجود</span></div></div>
+    <div class="prod glass"><div class="pemoji">🍇</div><h3>انگور عسکری</h3><span class="chip grn" style="margin-top:6px">بچ B-1405-۰۲۱</span><div class="row2"><span class="chip vio">۳ کیلویی</span><span class="chip sky">برداشت روز</span></div><div class="meta"><span class="price">۷۲۰٬۰۰۰ ریال</span><span>۸۰۰ کیلو موجود</span></div></div>
+    <div class="prod glass gb" style="--grad:linear-gradient(135deg,#fbbf24,#d97706)"><div class="pemoji">🌿</div><h3>زعفران دسته اول</h3><span class="chip amb" style="margin-top:6px">بچ B-1405-۰۰۹</span><div class="row2"><span class="chip vio">۴٫۶ گرمی</span><span class="chip grn">مهر اصالت</span></div><div class="meta"><span class="price">۲٬۳۵۰٬۰۰۰ ریال</span><span>۴٫۲ کیلو موجود</span></div></div>
+  </div>
+</section>
+
+<section class="sec wrap" id="chain">
+  <div class="sechead">
+    <h2>چگونه کار می‌کند؟</h2>
+    <p>مسیر یک فصل تولید کامل — از قرارداد زمین تا تحویل سفارش، همه با کلید مشترک «پرونده تولید» و «بچ».</p>
+  </div>
+  <div class="steps">
+    <div class="step glass"><div class="num">۱</div><h3>زمین و قرارداد</h3><p>ثبت مزرعه و قطعه؛ ارجاع اجاره به CLM و مشاهده وضعیت و تاریخ اعتبار از همان پرونده.</p></div>
+    <div class="step glass"><div class="num">۲</div><h3>تأمین و تولید</h3><p>نیاز نهاده از برنامه، خرید با ارجاع قرارداد، مصرف انتسابی به قطعه و ثبت کارکرد نیروها.</p></div>
+    <div class="step glass"><div class="num">۳</div><h3>برداشت و بچ</h3><p>برداشت با درجه کیفی، سورت و بسته‌بندی؛ ساخت شناسنامه بچ و رهگیری کامل.</p></div>
+    <div class="step glass"><div class="num">۴</div><h3>فروش و تحویل</h3><p>انتشار در فروشگاه، رزرو مشترک، درخواست حمل و تحویل با مغایرت‌گیری و مرجوعی کنترل‌شده.</p></div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <div class="appframe glass gb">
+    <div class="appmock">
+      <div class="apprail">
+        <div class="ri on">📊 داشبورد</div><div class="ri">🗺️ زمین و تولید</div><div class="ri">👷 کارکرد و دستمزد</div><div class="ri">🍇 برداشت و بچ</div><div class="ri">🛒 فروشگاه</div><div class="ri">📈 گزارش‌ها</div>
+      </div>
+      <div class="appmain">
+        <div class="kpis">
+          <div class="kpi"><b class="gradtext">۸۶۰ تن</b><span>برداشت فصل <bdi class="up" style="color:var(--grn)">▲ ۱۲٪</bdi></span></div>
+          <div class="kpi"><b class="gradtext">۲۳</b><span>سفارش باز</span></div>
+          <div class="kpi"><b>۴٫۲ تن</b><span>موجودی قابل فروش</span></div>
+          <div class="kpi"><b>۹۴٪</b><span>تحویل به‌موقع</span></div>
+        </div>
+        <div class="fakebar">
+          <i style="height:40%;animation-delay:.05s"></i><i style="height:62%;animation-delay:.12s"></i><i style="height:50%;animation-delay:.19s"></i><i style="height:82%;animation-delay:.26s"></i><i style="height:70%;animation-delay:.33s"></i><i style="height:95%;animation-delay:.4s"></i><i style="height:58%;animation-delay:.47s"></i>
+        </div>
+      </div>
+    </div>
+  </div>
+</section>
+
+<section class="sec wrap">
+  <div class="ctaband glass gb">
+    <h2>آماده‌اید زنجیره تولید خود را مدیریت کنید؟</h2>
+    <p>با یک حساب نمایشی در چند ثانیه وارد شوید — یکی از ۶ نقش را انتخاب کنید و داشبورد اختصاصی آن را ببینید.</p>
+    <button class="btn grad" onclick="go('login')">🚀 ورود به سامانه</button>
+  </div>
+</section>
+
+<footer>
+  <div class="wrap fgrid">
+    <div>
+      <a class="logo" style="margin-bottom:12px"><span class="lg">🌾</span><span>کشتیار۳۶۰<small>سامانه هوشمند مدیریت زنجیره تأمین کشاورزی و باغداری</small></span></a>
+      <p style="color:var(--mut);font-size:.86rem;max-width:380px">نسخه پرتیبل نمایشی — بدون نصب اجرا می‌شود، دیتای آن نمایشی است و هیچ داده‌ای به بیرون از فایل ارسال نمی‌شود.</p>
+    </div>
+    <div><h4>ماژول‌ها</h4><a href="#/features" onclick="jump('features')">زمین و تولید</a><a href="#/features" onclick="jump('features')">کارکرد و دستمزد</a><a href="#/features" onclick="jump('features')">برداشت و بچ</a><a href="#/features" onclick="jump('features')">فروشگاه</a></div>
+    <div><h4>دسترسی سریع</h4><a href="#/roles" onclick="jump('roles')">داشبورد نقش‌ها</a><a href="#/login" onclick="go('login')">ورود به سامانه</a><a href="#/" onclick="go('landing');window.scrollTo(0,0);return false">صفحه اصلی</a></div>
+  </div>
+  <div class="wrap fnote"><span>© ۱۴۰۵ کشتیار۳۶۰ — همگی حقوق محفوظ است.</span><span>ساخته‌شده به‌عنوان پروتوتایپ نسخه پرتیبل • دیتای نمایشی</span></div>
+</footer>
+</div>

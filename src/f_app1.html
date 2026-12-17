@@ -1,0 +1,279 @@
+<!-- ═════════════ پوسته اپ ═════════════ -->
+<div class="page" id="page-app">
+<div class="appshell">
+  <aside class="sidebar">
+    <a class="logo"><span class="lg">🌾</span><span>کشتیار۳۶۰<small id="sb-role">پنل کاربری</small></span></a>
+    <div class="rolebadge" id="rolebadge">نقش: —</div>
+    <div class="smenu" id="smenu"></div>
+    <div class="usercard">
+      <div class="avatar" id="uc-av">م</div>
+      <div><div class="un" id="uc-name">—</div><div class="ur" id="uc-role">—</div></div>
+      <button class="out" title="خروج" onclick="logout()">⎋</button>
+    </div>
+  </aside>
+
+  <main class="appmain">
+    <div class="topbar">
+      <div class="tbdate glass">🗓️ <span>چهارشنبه ۲۵ آذر ۱۴۰۵</span></div>
+      <div class="spacer"></div>
+      <div class="searchbox glass"><span class="em">🔍</span><input placeholder="جستجوی قطعه، بچ، سفارش یا کارگر…"></div>
+      <button class="bell glass" onclick="toast('۲ اعلان جدید: هشدار کمبود کود، سفارش بازار خرد','info')">🔔<i class="bdot"></i></button>
+      <button class="cartbtn glass" onclick="toast('سبد خرید نمایشی — ۳ قلم فعال','info')">🛒<span class="cartn" id="cartn">۳</span></button>
+    </div>
+
+    <!-- ═══ ویوهای تولیدکننده / مدیر مزرعه ═══ -->
+    <div class="view" id="v-dash">
+      <div class="vtitle"><div><h2 id="greet">سلام، مهدی رستمی 👋</h2><p id="greet2">نمای کلی زنجیره تولید امروز — هفته ۱۶ فصل برداشت</p></div><span class="greetchip" id="greetchip">🌾 نقش تولیدکننده</span></div>
+      <div class="kpirow">
+        <div class="kcard glass gb"><span class="fic" style="background:var(--gradPink)">🍇</span><div class="kt">برداشت فصل<span class="chip grn">▲ ۱۲٪</span></div><div class="kv gradtext"><span data-count="860">۰</span></div><div class="kd" style="color:var(--mut)">تن — در برابر ۷۶۸ تن فصل قبل</div><svg class="spark" viewBox="0 0 100 40" preserveAspectRatio="none"><polyline points="0,32 14,28 28,30 42,22 56,25 70,14 84,18 100,8" fill="none" stroke="url(#sp1)" stroke-width="2.5"/><defs><linearGradient id="sp1" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/></linearGradient></defs></svg></div>
+        <div class="kcard glass"><span class="fic" style="background:var(--gradSky)">📦</span><div class="kt">سفارش باز</div><div class="kv"><span data-count="23">۰</span></div><div class="kd" style="color:var(--mut)">فروشگاه ۱۴ • بازار خرد ۹</div></div>
+        <div class="kcard glass"><span class="fic" style="background:var(--gradAmb)">⏱️</span><div class="kt">کارکرد تأییدنشده</div><div class="kv" style="color:var(--amb)"><span data-count="18">۰</span></div><div class="kd" style="color:var(--mut)">نیازمند تأیید سرپرست</div></div>
+        <div class="kcard glass"><span class="fic" style="background:var(--gradGrn)">🧊</span><div class="kt">موجودی قابل فروش</div><div class="kv" style="color:var(--grn)"><span data-count="4.2" data-dec="1">۰</span></div><div class="kd" style="color:var(--mut)">تن — پس از رزروها</div></div>
+      </div>
+      <div class="grid2">
+        <div class="panel glass">
+          <div class="pt"><h3>برداشت هفتگی (تن)</h3><span class="chip vio">آذر ۱۴۰۵</span></div>
+          <div class="chartwrap">
+            <div class="cb"><div class="bar" style="height:38%;animation-delay:.1s"><span>۱۹ تن</span></div><div class="xl">هفته ۱</div></div>
+            <div class="cb"><div class="bar" style="height:58%;animation-delay:.18s"><span>۳۱ تن</span></div><div class="xl">هفته ۲</div></div>
+            <div class="cb"><div class="bar" style="height:42%;animation-delay:.26s"><span>۲۳ تن</span></div><div class="xl">هفته ۳</div></div>
+            <div class="cb"><div class="bar" style="height:76%;animation-delay:.34s"><span>۴۲ تن</span></div><div class="xl">هفته ۴</div></div>
+            <div class="cb"><div class="bar" style="height:62%;animation-delay:.42s"><span>۳۳ تن</span></div><div class="xl">هفته ۵</div></div>
+            <div class="cb"><div class="bar" style="height:84%;animation-delay:.5s"><span>۴۶ تن</span></div><div class="xl">هفته ۶</div></div>
+            <div class="cb"><div class="bar" style="height:50%;animation-delay:.58s"><span>۲۷ تن</span></div><div class="xl">هفته ۷</div></div>
+          </div>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>سهم کانال فروش</h3><span class="sub">۸ روز گذشته</span></div>
+          <div class="donutbox">
+            <svg width="190" height="190" viewBox="0 0 190 190">
+              <circle cx="95" cy="95" r="72" fill="none" stroke="rgba(255,255,255,.07)" stroke-width="20"/>
+              <circle cx="95" cy="95" r="72" fill="none" stroke="url(#dg1)" stroke-width="20" stroke-dasharray="281 452" stroke-linecap="round" transform="rotate(-90 95 95)"/>
+              <circle cx="95" cy="95" r="72" fill="none" stroke="url(#dg2)" stroke-width="20" stroke-dasharray="140 452" stroke-dashoffset="-288" stroke-linecap="round" transform="rotate(-90 95 95)"/>
+              <circle cx="95" cy="95" r="72" fill="none" stroke="url(#dg3)" stroke-width="20" stroke-dasharray="24 452" stroke-dashoffset="-435" stroke-linecap="round" transform="rotate(-90 95 95)"/>
+              <defs>
+                <linearGradient id="dg1" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#f472b6"/><stop offset="1" stop-color="#db2777"/></linearGradient>
+                <linearGradient id="dg2" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#7c3aed"/></linearGradient>
+                <linearGradient id="dg3" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#38bdf8"/><stop offset="1" stop-color="#0284c7"/></linearGradient>
+              </defs>
+              <text x="95" y="90" text-anchor="middle" fill="#eef0ff" font-size="26" font-weight="900" font-family="Vazirmatn">۶۲٪</text>
+              <text x="95" y="112" text-anchor="middle" fill="#9aa0c3" font-size="11" font-family="Vazirmatn">فروشگاه اختصاصی</text>
+            </svg>
+          </div>
+          <div class="legend">
+            <span><i style="background:var(--gradPink)"></i>فروشگاه ۶۲٪</span>
+            <span><i style="background:var(--gradVio)"></i>بازار خرد ۳۱٪</span>
+            <span><i style="background:var(--gradSky)"></i>فروش مستقیم ۷٪</span>
+          </div>
+        </div>
+      </div>
+      <div class="grid2b">
+        <div class="panel glass">
+          <div class="pt"><h3>پرونده‌های فعال تولید</h3><button class="btn ghost sm" onclick="showView('land')">مشاهده همه</button></div>
+          <div class="projcard"><div class="pr1"><h4>قطعه A3 — انار ساوه</h4><span class="chip pink">مرحله برداشت</span></div><div class="meta">پرونده PC-1405-۰۳ • برداشت ۸۵٪ از هدف • ۶ نیرو فعال</div><div class="pbar"><i style="width:85%"></i></div></div>
+          <div class="projcard"><div class="pr1"><h4>قطعه B1 — سیب قرمز</h4><span class="chip vio">مرحله گلدهی</span></div><div class="meta">پرونده PC-1405-۰۷ • پیشرفت ۴۵٪ • برنامه سم‌پاشی هفته آینده</div><div class="pbar"><i style="width:45%;background:var(--gradVio)"></i></div></div>
+          <div class="projcard"><div class="pr1"><h4>قطعه C2 — زعفران</h4><span class="chip grn">آماده برداشت</span></div><div class="meta">پرونده PC-1405-۱۱ • پیشرفت ۹۰٪ • ظرفیت برداشت: ۸ نیرو/روز</div><div class="pbar"><i style="width:90%;background:var(--gradGrn)"></i></div></div>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>فعالیت‌های اخیر</h3><span class="dotlive"></span></div>
+          <div class="tl">
+            <div class="item ok"><div class="t1">کارکرد قطعه A3 توسط سرپرست تأیید شد</div><div class="t2">۱۴ دقیقه پیش • رضا کریمی و ۵ نفر دیگر</div></div>
+            <div class="item pink"><div class="t1">سفارش جدید بازار خرد — انار درجه یک</div><div class="t2">۳۲ دقیقه پیش • SO-1405-۲۱۹ • ۷ واحد</div></div>
+            <div class="item"><div class="t1">سورت بچ B-1405-۰۱۷ تکمیل شد</div><div class="t2">۱ ساعت پیش • درجه یک ۲٫۴ تن / درجه دو ۱٫۱ تن</div></div>
+            <div class="item warn"><div class="t1">⚠️ هشدار کمبود کود NPK قطعه B1</div><div class="t2">۲ ساعت پیش • پیشنهاد خرید ۴۵۰ کیلو تا ۲۹ آذر</div></div>
+            <div class="item ok"><div class="t1">محموله SH-۰۶۷ تحویل شد</div><div class="t2">دیروز • مدرک تحویل از لجستیک ثبت شد</div></div>
+          </div>
+        </div>
+      </div>
+      <div class="assist gb">
+        <div class="q">🤖 دستیار وضعیت تولید و تأمین — «کدام قطعه برای برداشت هفته آینده نیروی کافی ندارد؟»</div>
+        <div class="a">بر اساس برنامه برداشت هفته آینده (۴۶ تن) و کارکرد تأییدشده، <b>قطعه C2 زعفران</b> با ظرفیت ۸ نیرو در روز، فقط ۳ نیروی تأییدشده دارد. پیشنهاد: انتقال ۲ نیرو از قطعه B1 که در مرحله گلدهی است، یا ثبت پیمان برداشت موقت تا ۲۹ آذر.</div>
+        <div style="display:flex;gap:8px;flex-wrap:wrap"><span class="chip vio">منبع: برنامه برداشت PC-1405-۱۱</span><span class="chip grn">فقط پیشنهاد — بدون اجرا</span><span class="chip sky">داده در محدوده دسترسی شما</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ زمین و تولید (تولیدکننده) ═══ -->
+    <div class="view" id="v-land">
+      <div class="vtitle"><div><h2>🗺️ زمین و پرونده تولید</h2><p>مزرعه‌ها، قطعه‌ها و دستور کارهای فصل جاری</p></div><span class="greetchip">🌾 نقش تولیدکننده</span></div>
+      <div class="kpirow">
+        <div class="kcard glass"><div class="kt">مزرعه‌ها</div><div class="kv gradtext">۴</div><div class="kd" style="color:var(--mut)">زرین‌دشت، گل‌باران، سبزدشت، بهارستان</div></div>
+        <div class="kcard glass"><div class="kt">قطعه‌های در تولید</div><div class="kv gradtext">۱۲</div><div class="kd" style="color:var(--mut)">۹ قطعه مالکیت • ۳ قطعه اجاره‌ای</div></div>
+        <div class="kcard glass"><div class="kt">قرارداد فعال (CLM)</div><div class="kv" style="color:var(--grn)">۳</div><div class="kd" style="color:var(--mut)">اجاره زمین و پیمان خدمات</div></div>
+        <div class="kcard glass"><div class="kt">دستور کار باز</div><div class="kv" style="color:var(--amb)">۷</div><div class="kd" style="color:var(--mut)">۲ مورد در انتظار تأیید</div></div>
+      </div>
+      <div class="grid2b">
+        <div class="panel glass" style="grid-column:1/-1">
+          <div class="pt"><h3>دستور کارهای فصل</h3><span class="chip vio">فصل پاییز ۱۴۰۵</span></div>
+          <div class="tblwrap">
+          <table class="dt">
+            <thead><tr><th>کد</th><th>عملیات</th><th>قطعه</th><th>تاریخ</th><th>نیرو</th><th>وضعیت</th><th></th></tr></thead>
+            <tbody id="wo-body">
+              <tr><td>WO-۰۴۱</td><td>برداشت انار — مرحله ۳</td><td>A3</td><td>۲۶ آذر</td><td>۶ نفر</td><td><span class="chip amb">در انتظار تأیید</span></td><td><button class="okbtn" onclick="approve(this,'دستور کار WO-۰۴۱')">تأیید</button></td></tr>
+              <tr><td>WO-۰۴۰</td><td>سم‌پاشی پیشگیرانه</td><td>B1</td><td>۲۸ آذر</td><td>۳ نفر</td><td><span class="chip amb">در انتظار تأیید</span></td><td><button class="okbtn" onclick="approve(this,'دستور کار WO-۰۴۰')">تأیید</button></td></tr>
+              <tr><td>WO-۰۳۸</td><td>برداشت انگور</td><td>D1</td><td>۲۳ آذر</td><td>۸ نفر</td><td><span class="chip grn">در اجرا</span></td><td><span class="no">—</span></td></tr>
+              <tr><td>WO-۰۳۶</td><td>آبیاری قطره‌ای — دور ۵</td><td>C2</td><td>۲۲ آذر</td><td>۲ نفر</td><td><span class="chip grn">انجام شد</span></td><td><span class="no">—</span></td></tr>
+              <tr><td>WO-۰۳۵</td><td>سورت و درجه‌بندی</td><td>سردخانه ۲</td><td>۲۱ آذر</td><td>۴ نفر</td><td><span class="chip grn">انجام شد</span></td><td><span class="no">—</span></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+      <div class="grid2b">
+        <div class="formpanel gb">
+          <h3>📝 ورودی جدید — ثبت دستور کار</h3>
+          <div class="formgrid">
+            <div class="fgrp"><label>نوع عملیات</label><select class="inp" id="wo-op"><option>برداشت</option><option>آبیاری</option><option>سم‌پاشی</option><option>تغذیه (کود)</option><option>هرس</option></select></div>
+            <div class="fgrp"><label>قطعه</label><select class="inp" id="wo-plot"><option>A3 — انار ساوه</option><option>B1 — سیب قرمز</option><option>C2 — زعفران</option><option>D1 — انگور عسکری</option></select></div>
+            <div class="fgrp"><label>تاریخ (شمسی)</label><input class="inp" id="wo-date" placeholder="مثلاً ۲۸ آذر" value="۲۹ آذر"></div>
+            <div class="fgrp"><label>نیروی موردنیاز</label><input class="inp" id="wo-crew" value="۵ نفر"></div>
+          </div>
+          <button class="btn grad sm" style="margin-top:14px" onclick="addWorkOrder()">➕ افزودن دستور کار</button>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>برنامه فصل — قطعه A3</h3><span class="chip pink">انار ساوه</span></div>
+          <div class="hbar"><span class="hl">کاشت/هرس</span><div class="htrack"><i style="width:100%;background:var(--gradGrn)"></i></div><span class="hv">۱۰۰٪</span></div>
+          <div class="hbar"><span class="hl">تغذیه</span><div class="htrack"><i style="width:80%;background:var(--gradSky)"></i></div><span class="hv">۸۰٪</span></div>
+          <div class="hbar"><span class="hl">برداشت</span><div class="htrack"><i style="width:85%;background:var(--grad)"></i></div><span class="hv">۸۵٪</span></div>
+          <div class="hbar"><span class="hl">سورت</span><div class="htrack"><i style="width:62%;background:var(--gradPink)"></i></div><span class="hv">۶۲٪</span></div>
+        </div>
+      </div>
+      <div class="panel glass" style="margin-bottom:22px">
+        <div class="pt"><h3>قرارداد اجاره — گل‌باران شمالی</h3><span class="chip grn">قرارداد معتبر</span></div>
+        <p style="color:var(--mut);font-size:.86rem">قرارداد اجاره CL-1405-۰۱۲ به چرخه قرارداد CLM ارجاع شده است. وضعیت: <b style="color:var(--grn)">امضا و فعال</b> • اعتبار تا ۱۴۰۶/۰۶/۳۰ • مبلغ اجاره سالانه ۴۸۰٬۰۰۰٬۰۰۰ ریال.</p>
+        <div style="display:flex;gap:8px;margin-top:14px;flex-wrap:wrap"><span class="chip vio">۴ قطعه</span><span class="chip sky">۲٫۱ هکتار</span><span class="chip amb">آبیاری قطره‌ای</span></div>
+      </div>
+    </div>
+
+    <!-- ═══ کارکرد و دستمزد (تولیدکننده) ═══ -->
+    <div class="view" id="v-labor">
+      <div class="vtitle"><div><h2>👷 کارکرد و دستمزد</h2><p>دوره آذر ۱۴۰۵ — باز (قفل پس از تأیید مالی)</p></div><span class="greetchip">🌾 نقش تولیدکننده</span></div>
+      <div class="sumrow">
+        <div class="sumcard glass"><b class="gradtext">۱٬۲۸۴</b><span>ساعت ثبت‌شده</span></div>
+        <div class="sumcard glass"><b class="gradtext">۲۱۸</b><span>روز کارکرد تأییدشده</span></div>
+        <div class="sumcard glass"><b>۴۱۲</b><span>ساعت تراکتور (پیمان)</span></div>
+        <div class="sumcard glass"><b style="color:var(--amb)">۱۸</b><span>در انتظار تأیید</span></div>
+        <div class="sumcard glass"><b style="color:var(--grn)">۸۶۴٬۵۰۰٬۰۰۰</b><span>جمع دستمزد دوره (ریال)</span></div>
+      </div>
+      <div class="panel glass" style="margin-bottom:22px">
+        <div class="pt"><h3>سابقه کارکرد دوره</h3><button class="btn ghost sm" onclick="toast('خروجی اکسل دوره در نسخه نمایشی غیرفعال است','info')">📤 خروجی</button></div>
+        <div class="tblwrap">
+        <table class="dt">
+          <thead><tr><th>کارگر</th><th>نوع</th><th>فعالیت</th><th>مقدار</th><th>نرخ (ریال)</th><th>مبلغ (ریال)</th><th>وضعیت</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>رضا کریمی</td><td><span class="chip sky">روزمزد</span></td><td>برداشت A3</td><td>۱ روز</td><td>۹۵۰٬۰۰۰</td><td>۹۵۰٬۰۰۰</td><td><span class="chip amb">در انتظار</span></td><td><button class="okbtn" onclick="approve(this,'کارکرد رضا کریمی')">تأیید</button></td></tr>
+            <tr><td>فاطمه نوری</td><td><span class="chip vio">مقداری</span></td><td>سورت درجه‌بندی</td><td>۱۲۰ کیلو</td><td>۱۸٬۰۰۰</td><td>۲٬۱۶۰٬۰۰۰</td><td><span class="chip amb">در انتظار</span></td><td><button class="okbtn" onclick="approve(this,'کارکرد فاطمه نوری')">تأیید</button></td></tr>
+            <tr><td>پیمان تراکتور (استیل)</td><td><span class="chip amb">ماشین‌آلات</span></td><td>خاک‌ورزی B1</td><td>۸ ساعت</td><td>۱٬۴۵۰٬۰۰۰</td><td>۱۱٬۶۰۰٬۰۰۰</td><td><span class="chip grn">تأییدشده</span></td><td><span class="no">صورتحساب جدا</span></td></tr>
+            <tr><td>مجید صابری</td><td><span class="chip sky">روزمزد</span></td><td>آبیاری C2</td><td>۱ روز</td><td>۹۵۰٬۰۰۰</td><td>۹۵۰٬۰۰۰</td><td><span class="chip grn">تأییدشده</span></td><td><span class="no">—</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+      <div class="grid2b">
+        <div class="panel glass gb"><div class="pt"><h3>🔒 قفل دوره مالی</h3></div><p style="color:var(--mut);font-size:.86rem">پس از قفل دوره آذر، اصلاح نرخ‌ها فقط با «سند تعدیل» ثبت می‌شود و سابقه پرداخت قبلی بازنویسی نمی‌گردد. فقط کارکرد تأییدشده وارد محاسبه می‌شود.</p><div style="display:flex;gap:8px;margin-top:12px"><span class="chip grn">۳۴ قلم تأییدشده</span><span class="chip amb">۱۸ قلم در انتظار</span></div></div>
+        <div class="panel glass"><div class="pt"><h3>ترکیب هزینه نیرو (دوره)</h3></div>
+          <div class="hbar"><span class="hl">روزمزد</span><div class="htrack"><i style="width:52%;background:var(--gradSky)"></i></div><span class="hv">۴۵۰ م</span></div>
+          <div class="hbar"><span class="hl">مقداری</span><div class="htrack"><i style="width:28%;background:var(--gradVio)"></i></div><span class="hv">۲۴۰ م</span></div>
+          <div class="hbar"><span class="hl">ماشین‌آلات</span><div class="htrack"><i style="width:20%;background:var(--gradAmb)"></i></div><span class="hv">۱۷۴ م</span></div>
+          <p style="font-size:.74rem;color:var(--mut2);margin-top:10px">ارقام به میلیون ریال — خروجی حقوق و پیمان جدا هستند (SRS بخش ۷-۲).</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ برداشت و بچ (تولیدکننده) ═══ -->
+    <div class="view" id="v-harvest">
+      <div class="vtitle"><div><h2>🍇 برداشت و رهگیری بچ</h2><p>شناسنامه بچ‌های فصل — رهگیری دوطرفه سفارش ↔ بچ ↔ قطعه</p></div><span class="greetchip">🌾 نقش تولیدکننده</span></div>
+      <div class="batchgrid">
+        <div class="bcard glass gb"><div class="bh"><b>B-1405-۰۱۷</b><span class="chip grn">درجه یک</span></div><div class="bm">انار ساوه • قطعه A3<br>وزن خالص: <b style="color:var(--pink2)">۲٬۴۰۰ کیلو</b><br>سورت: ۱۹ آذر • بسته‌بندی PK-۰۳۳</div><div style="margin-top:10px"><span class="chip vio">۶۲٪ رزرو شده</span></div></div>
+        <div class="bcard glass"><div class="bh"><b>B-1405-۰۱۸</b><span class="chip vio">درجه دو</span></div><div class="bm">انار ساوه • قطعه A3<br>وزن خالص: <b style="color:var(--vio)">۱٬۱۰۰ کیلو</b><br>سورت: ۱۹ آذر • بسته‌بندی PK-۰۳۴</div><div style="margin-top:10px"><span class="chip grn">آزاد</span></div></div>
+        <div class="bcard glass"><div class="bh"><b>B-1405-۰۲۱</b><span class="chip grn">درجه یک</span></div><div class="bm">انگور عسکری • قطعه D1<br>وزن خالص: <b style="color:var(--pink2)">۸۰۰ کیلو</b><br>برداشت روز • بسته‌بندی PK-۰۳۶</div><div style="margin-top:10px"><span class="chip amb">۳۱٪ رزرو (بازار خرد)</span></div></div>
+        <div class="bcard glass"><div class="bh"><b>B-1405-۰۰۹</b><span class="chip amb">ویژه</span></div><div class="bm">زعفران دسته اول • قطعه C2<br>وزن خالص: <b style="color:var(--amb)">۴٫۲ کیلو</b><br>خشک‌کن: ۱۰ آبان • مهر اصالت</div><div style="margin-top:10px"><span class="chip grn">آزاد</span></div></div>
+      </div>
+      <div class="panel glass" style="margin-bottom:22px">
+        <div class="pt"><h3>خط رهگیری — سفارش SO-1405-۲۱۹</h3><span class="chip grn">تحویل‌شده</span></div>
+        <div class="lineage">
+          <div class="lnode"><div class="a">قطعه مبدأ</div><div class="b">A3 — زرین‌دشت</div></div>
+          <span class="larrow">←</span>
+          <div class="lnode"><div class="a">بچ اولیه</div><div class="b">B-1405-۰۱۷</div></div>
+          <span class="larrow">←</span>
+          <div class="lnode"><div class="a">سورت درجه یک</div><div class="b">۲٬۴۰۰ کیلو</div></div>
+          <span class="larrow">←</span>
+          <div class="lnode"><div class="a">بسته‌بندی</div><div class="b">PK-۰۳۳</div></div>
+          <span class="larrow">←</span>
+          <div class="lnode" style="border-color:rgba(52,211,153,.5)"><div class="a">سفارش</div><div class="b">SO-1405-۲۱۹</div></div>
+        </div>
+        <p style="font-size:.78rem;color:var(--mut2);margin-top:12px">🔒 مرجوعی بدون تأیید کیفیت دوباره قابل فروش نمی‌شود (قاعده SRS جدول ۷-۲).</p>
+      </div>
+      <div class="grid2b">
+        <div class="panel glass"><div class="pt"><h3>برداشت به تفکیک درجه (فصل)</h3></div>
+          <div class="hbar"><span class="hl">درجه یک</span><div class="htrack"><i style="width:64%;background:var(--gradGrn)"></i></div><span class="hv">۵۵۰ تن</span></div>
+          <div class="hbar"><span class="hl">درجه دو</span><div class="htrack"><i style="width:26%;background:var(--gradVio)"></i></div><span class="hv">۲۲۰ تن</span></div>
+          <div class="hbar"><span class="hl">صناعتی</span><div class="htrack"><i style="width:10%;background:var(--gradAmb)"></i></div><span class="hv">۹۰ تن</span></div>
+        </div>
+        <div class="panel glass"><div class="pt"><h3>ضایعات و کیفیت</h3><span class="chip grn">▲ بهبود ۰٫۶٪</span></div>
+          <div class="sumrow" style="grid-template-columns:1fr 1fr">
+            <div class="sumcard"><b style="color:var(--grn)">۳٫۸٪</b><span>ضایعات فصل</span></div>
+            <div class="sumcard"><b class="gradtext">۹۴٪</b><span>انطباق درجه</span></div>
+          </div>
+          <p style="color:var(--mut);font-size:.84rem">ضایعات عمدتاً در مرحله سورت قطعه B1 ثبت شده است؛ پیشنهاد بازبینی استاندارد سم‌پاشی هفته ۱۴.</p>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ فروشگاه (تولیدکننده) ═══ -->
+    <div class="view" id="v-shop">
+      <div class="vtitle"><div><h2>🛒 فروشگاه و سفارش‌ها</h2><p>ویترین پایلوت + سفارش‌های دو کانال با رزرو مشترک</p></div><span class="greetchip">🌾 نقش تولیدکننده</span></div>
+      <div class="kpirow">
+        <div class="kcard glass"><div class="kt">فروش این هفته</div><div class="kv gradtext">۱۸۴ م</div><div class="kd" style="color:var(--mut)">میلیون ریال • ▲ ۹٪</div></div>
+        <div class="kcard glass"><div class="kt">سفارش باز</div><div class="kv gradtext">۲۳</div><div class="kd" style="color:var(--mut)">فروشگاه ۱۴ • بازار ۹</div></div>
+        <div class="kcard glass"><div class="kt">رزرو فعال</div><div class="kv" style="color:var(--vio)">۲٫۱ تن</div><div class="kd" style="color:var(--mut)">مهلت رزرو: ۴۸ ساعت</div></div>
+        <div class="kcard glass"><div class="kt">در انتظار همگام‌سازی</div><div class="kv" style="color:var(--grn)">۰</div><div class="kd" style="color:var(--mut)">همه پیام‌ها ارسال شد ✅</div></div>
+      </div>
+      <div class="shopgrid">
+        <div class="prod glass gb"><div class="pemoji">🍎</div><h3>انار درجه یک — ۵ کیلویی</h3><span class="chip grn" style="margin-top:8px">بچ B-1405-۰۱۷</span><div class="meta"><span class="price">۱٬۴۸۰٬۰۰۰ ریال</span><span class="chip grn">موجود</span></div><button class="btn grad sm" style="margin-top:12px;width:100%;justify-content:center" onclick="toast('به سبد خرید نمایشی اضافه شد','ok')">🛒 افزودن</button></div>
+        <div class="prod glass"><div class="pemoji">🍇</div><h3>انگور عسکری — ۳ کیلویی</h3><span class="chip grn" style="margin-top:8px">بچ B-1405-۰۲۱</span><div class="meta"><span class="price">۷۲۰٬۰۰۰ ریال</span><span class="chip amb">۴ کیلو مانده</span></div><button class="btn outline sm" style="margin-top:12px;width:100%;justify-content:center" onclick="toast('موجودی این قلم کم است — رزرو ۴۸ ساعته پیشنهاد می‌شود','info')">🛒 افزودن</button></div>
+        <div class="prod glass"><div class="pemoji">🌿</div><h3>زعفران دسته اول</h3><span class="chip amb" style="margin-top:8px">بچ B-1405-۰۰۹</span><div class="meta"><span class="price">۲٬۳۵۰٬۰۰۰ ریال</span><span class="chip grn">موجود</span></div><button class="btn grad sm" style="margin-top:12px;width:100%;justify-content:center" onclick="toast('به سبد خرید نمایشی اضافه شد','ok')">🛒 افزودن</button></div>
+        <div class="prod glass"><div class="pemoji">🍎</div><h3>انار درجه دو — ۱۰ کیلویی</h3><span class="chip vio" style="margin-top:8px">بچ B-1405-۰۱۸</span><div class="meta"><span class="price">۹۶۰٬۰۰۰ ریال</span><span class="chip grn">موجود</span></div><button class="btn grad sm" style="margin-top:12px;width:100%;justify-content:center" onclick="toast('به سبد خرید نمایشی اضافه شد','ok')">🛒 افزودن</button></div>
+      </div>
+      <div class="panel glass">
+        <div class="pt"><h3>سفارش‌های اخیر — دو کانال</h3><span class="chip vio">رزرو مشترک فعال ✅</span></div>
+        <div class="tblwrap">
+        <table class="dt">
+          <thead><tr><th>شماره</th><th>خریدار</th><th>کانال</th><th>قلم</th><th>مقدار</th><th>وضعیت</th><th>مرجع رزرو</th></tr></thead>
+          <tbody>
+            <tr><td>SO-۲۱۹</td><td>علی احمدی</td><td><span class="chip pink">فروشگاه</span></td><td>انار درجه یک</td><td>۵ بسته</td><td><span class="chip grn">تحویل‌شده</span></td><td>RSV-۰۸۸</td></tr>
+            <tr><td>MK-۹۴۱</td><td>بازار خرد — قم</td><td><span class="chip vio">بازار خرد</span></td><td>انار درجه یک</td><td>۷ واحد</td><td><span class="chip sky">در حمل</span></td><td>RSV-۰۹۰</td></tr>
+            <tr><td>SO-۲۲۲</td><td>مریم شریفی</td><td><span class="chip pink">فروشگاه</span></td><td>زعفران دسته اول</td><td>۲ قلم</td><td><span class="chip amb">در انتظار پرداخت</span></td><td>RSV-۰۹۱</td></tr>
+            <tr><td>MK-۹۴۸</td><td>بازار خرد — کاشان</td><td><span class="chip vio">بازار خرد</span></td><td>انگور عسکری</td><td>۴ واحد</td><td><span class="chip pink">آماده‌سازی</span></td><td>RSV-۰۹۳</td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ گزارش‌ها (تولیدکننده) ═══ -->
+    <div class="view" id="v-reports">
+      <div class="vtitle"><div><h2>📈 گزارش‌ها و بهای تمام‌شده</h2><p>ارقام از سندهای تأییدشده فصل — هزینه ناقص در ستون جداگانه</p></div><span class="greetchip">🌾 نقش تولیدکننده</span></div>
+      <div class="kpirow">
+        <div class="kcard glass"><div class="kt">تحویل به‌موقع</div><div class="kv gradtext">۹۴٪</div><div class="kd" style="color:var(--mut)">هدف پایلوت: ۹۰٪ ✅</div></div>
+        <div class="kcard glass"><div class="kt">حاشیه سود میانگین</div><div class="kv gradtext">۳۱٪</div><div class="kd" style="color:var(--mut)">بازه فصل: ۲۸–۳۴٪</div></div>
+        <div class="kcard glass"><div class="kt">ضایعات</div><div class="kv" style="color:var(--amb)">۳٫۸٪</div><div class="kd" style="color:var(--mut)">▼ از ۴٫۴٪ فصل قبل</div></div>
+        <div class="kcard glass"><div class="kt">بهای تمام‌شده انار</div><div class="kv" style="color:var(--sky)">۳۱۲ م</div><div class="kd" style="color:var(--mut)">میلیون ریال / قطعه A3</div></div>
+      </div>
+      <div class="grid2b">
+        <div class="panel glass">
+          <div class="pt"><h3>بهای تمام‌شده قطعه A3 (میلیون ریال)</h3><span class="chip vio">تأییدشده</span></div>
+          <div class="stackbar"><span class="sl">نهاده</span><div class="strack"><i style="width:38%;background:var(--gradSky)"></i></div><span class="sv">۱۱۸ م</span></div>
+          <div class="stackbar"><span class="sl">کارکرد</span><div class="strack"><i style="width:29%;background:var(--grad)"></i></div><span class="sv">۹۲ م</span></div>
+          <div class="stackbar"><span class="sl">ماشین‌آلات</span><div class="strack"><i style="width:19%;background:var(--gradAmb)"></i></div><span class="sv">۶۱ م</span></div>
+          <div class="stackbar"><span class="sl">خدمات</span><div class="strack"><i style="width:14%;background:var(--gradGrn)"></i></div><span class="sv">۴۱ م</span></div>
+          <p style="font-size:.76rem;color:var(--mut2);margin-top:12px">اجاره زمین (CL-1405-۰۱۲) در سهم دوره پرونده لحاظ شده است.</p>
+        </div>
+        <div class="panel glass gb">
+          <div class="pt"><h3>🤖 تحلیل هوشمند — ریسک فروش</h3><span class="chip grn">فقط پیشنهاد</span></div>
+          <p style="color:var(--mut);font-size:.86rem">دو مورد با حاشیه پایین‌تر از حد شناسایی شد:</p>
+          <div class="projcard" style="margin-top:12px"><div class="pr1"><h4>انار درجه دو — فروش مستقیم</h4><span class="chip amb">حاشیه ۱۹٪</span></div><div class="meta">علت مستند: هزینه بسته‌بندی ۱۰ کیلویی بالاتر از نرخ مصوب</div></div>
+          <div class="projcard"><div class="pr1"><h4>سفارش MK-۹۴۸</h4><span class="chip red">ریسک تأخیر</span></div><div class="meta">علت مستند: ظرفیت سردخانه در روز تحویل ۹۲٪ است</div></div>
+          <p style="font-size:.76rem;color:var(--mut2);margin-top:10px">تفکیک علت مستند از پیشنهاد تحلیلی مطابق SRS فصل ۴ انجام می‌شود.</p>
+        </div>
+      </div>
+    </div>

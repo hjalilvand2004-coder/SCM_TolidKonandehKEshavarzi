@@ -1,0 +1,239 @@
+
+    <!-- ═══ ویوهای مدیر سامانه ═══ -->
+    <div class="view" id="v-ahome">
+      <div class="vtitle"><div><h2>🛡️ پنل مدیریت سامانه</h2><p>وضعیت کلی سامانه، اتصال‌ها و صف یکپارچه‌سازی</p></div><span class="greetchip">🛡️ نقش مدیر سامانه</span></div>
+      <div class="kpirow">
+        <div class="kcard glass"><div class="kt">کاربران فعال</div><div class="kv gradtext"><span data-count="38">۰</span></div><div class="kd" style="color:var(--mut)">در ۶ نقش تعریف‌شده</div></div>
+        <div class="kcard glass"><div class="kt">سلامت اتصال‌ها</div><div class="kv" style="color:var(--grn)">۱۰۰٪</div><div class="kd" style="color:var(--mut)">۴ از ۴ سرویس متصل</div></div>
+        <div class="kcard glass"><div class="kt">صف خروجی پیام</div><div class="kv" style="color:var(--grn)"><span data-count="0">۰</span></div><div class="kd" style="color:var(--mut)">هیچ پیامی در انتظار نیست</div></div>
+        <div class="kcard glass"><div class="kt">فیلد اختیاری نمایش‌داده‌شده</div><div class="kv" style="color:var(--vio)"><span data-count="3">۰</span></div><div class="kd" style="color:var(--mut)">فرم‌های فعال (پایش FR-19)</div></div>
+      </div>
+      <div class="healthrow">
+        <div class="healthcard glass"><span class="hic" style="background:var(--gradVio)">🏢</span><div><h4>SSO سازمانی</h4><div class="hs">آخرین همگام‌سازی: ۲ دقیقه پیش</div></div><div class="stat"><span class="chip grn">متصل</span></div></div>
+        <div class="healthcard glass"><span class="hic" style="background:var(--gradGrn)">📜</span><div><h4>CLM قراردادها</h4><div class="hs">آخرین همگام‌سازی: ۱۴ دقیقه پیش</div></div><div class="stat"><span class="chip grn">متصل</span></div></div>
+        <div class="healthcard glass"><span class="hic" style="background:var(--gradSky)">🚚</span><div><h4>لجستیک و حمل</h4><div class="hs">آخرین همگام‌سازی: ۳۸ دقیقه پیش</div></div><div class="stat"><span class="chip grn">متصل</span></div></div>
+        <div class="healthcard glass"><span class="hic" style="background:var(--gradAmb)">📦</span><div><h4>موجودی و انبار</h4><div class="hs">آخرین همگام‌سازی: ۱ ساعت پیش</div></div><div class="stat"><span class="chip grn">متصل</span></div></div>
+      </div>
+      <div class="grid2b">
+        <div class="panel glass">
+          <div class="pt"><h3>صف خروجی پیام‌ها (Outbox)</h3><span class="chip grn">همه ارسال شد ✅</span></div>
+          <div class="tblwrap">
+          <table class="dt">
+            <thead><tr><th>پیام</th><th>مقصد</th><th>زمان ایجاد</th><th>تلاش</th><th>وضعیت</th></tr></thead>
+            <tbody>
+              <tr><td>تغییر وضعیت سفارش SO-۲۲۲</td><td>موجودی و انبار</td><td>۰۸:۴۲</td><td>۱</td><td><span class="chip grn">ارسال‌شده</span></td></tr>
+              <tr><td>تحویل محموله SH-۰۶۷</td><td>لجستیک</td><td>دیروز ۱۸:۲۰</td><td>۱</td><td><span class="chip grn">ارسال‌شده</span></td></tr>
+              <tr><td>سند اجاره CL-1405-۰۱۲</td><td>CLM</td><td>۱۲ آبان</td><td>۳</td><td><span class="chip grn">ارسال‌شده</span></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>پایش فیلدهای اختیاری فرم‌ها</h3><span class="chip vio">FR-19</span></div>
+          <div class="projcard"><div class="pr1"><h4>فرم ثبت کارکرد — توضیح</h4><span class="chip sky">۴۲٪ نمایش به کاربر</span></div><div class="meta">فیلد اختیاری است؛ در صورت پنهان‌شدن، شماره آن در فرم رعایت می‌شود</div></div>
+          <div class="projcard"><div class="pr1"><h4>فرم برداشت — یادداشت کیفیت</h4><span class="chip sky">۲۸٪ نمایش به کاربر</span></div><div class="meta">اختیاری • مقدار پیش‌فرض: بدون یادداشت</div></div>
+          <div class="projcard"><div class="pr1"><h4>فرم فروشگاه — کد تخفیف</h4><span class="chip sky">۱۲٪ نمایش به کاربر</span></div><div class="meta">اختیاری • اعتبارسنجی سمت سرور</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-users">
+      <div class="vtitle"><div><h2>👥 کاربران و نقش‌ها</h2><p>مدیریت RBAC — ایجاد کاربر، تغییر نقش و وضعیت دسترسی</p></div><span class="greetchip">🛡️ نقش مدیر سامانه</span></div>
+      <div class="grid2b">
+        <div class="panel glass" style="grid-row:span 2">
+          <div class="pt"><h3>فهرست کاربران</h3><span class="chip vio">۳۸ کاربر</span></div>
+          <div class="tblwrap">
+          <table class="dt">
+            <thead><tr><th>نام</th><th>نقش</th><th>موبایل</th><th>وضعیت</th><th>آخرین ورود</th></tr></thead>
+            <tbody id="users-body">
+              <tr><td>داریوش نظری</td><td><span class="chip vio">مدیر سامانه</span></td><td>۰۹۱۲ ۱۰۰ ۲۰۳۰</td><td><span class="chip grn">فعال</span></td><td>امروز ۰۸:۱۰</td></tr>
+              <tr><td>مهدی رستمی</td><td><span class="chip grn">تولیدکننده</span></td><td>۰۹۱۲ ۳۴۵ ۶۷۸۹</td><td><span class="chip grn">فعال</span></td><td>امروز ۰۷:۵۵</td></tr>
+              <tr><td>سارا محمدی</td><td><span class="chip sky">سرپرست برداشت</span></td><td>۰۹۳۵ ۲۲۴ ۸۸۱۱</td><td><span class="chip grn">فعال</span></td><td>امروز ۰۶:۳۰</td></tr>
+              <tr><td>رضا کریمی</td><td><span class="chip teal">کارگر</span></td><td>۰۹۳۸ ۷۷۴ ۵۵۲۲</td><td><span class="chip grn">فعال</span></td><td>دیروز ۱۷:۴۲</td></tr>
+              <tr><td>نیلوفر حسینی</td><td><span class="chip amb">حسابدار</span></td><td>۰۹۱۳ ۵۵۵ ۸۸۴۴</td><td><span class="chip grn">فعال</span></td><td>امروز ۰۹:۰۵</td></tr>
+              <tr><td>علی احمدی</td><td><span class="chip pink">خریدار</span></td><td>۰۹۱۹ ۸۸۸ ۳۳۱۱</td><td><span class="chip grn">فعال</span></td><td>دیروز ۲۱:۱۵</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div class="formpanel gb">
+          <h3>➕ ورودی جدید — ایجاد کاربر</h3>
+          <div class="formgrid">
+            <div class="fgrp"><label>نام و نام خانوادگی</label><input class="inp" id="nu-name" placeholder="مثلاً زهرا موسوی"></div>
+            <div class="fgrp"><label>نقش</label><select class="inp" id="nu-role"><option value="تولیدکننده">تولیدکننده</option><option value="سرپرست برداشت">سرپرست برداشت</option><option value="کارگر">کارگر</option><option value="حسابدار">حسابدار</option><option value="خریدار">خریدار</option><option value="مدیر سامانه">مدیر سامانه</option></select></div>
+            <div class="fgrp"><label>شماره موبایل</label><input class="inp" id="nu-mobile" placeholder="۰۹۱۲ ۰۰۰ ۰۰۰۰"></div>
+            <div class="fgrp"><label>وضعیت اولیه</label><select class="inp"><option>فعال</option><option>غیرفعال</option></select></div>
+          </div>
+          <button class="btn grad sm" style="margin-top:14px" onclick="addUser()">ایجاد کاربر و ارسال دعوت‌نامه</button>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>ماتریس دسترسی — نمونه</h3></div>
+          <div class="tblwrap">
+          <table class="dt">
+            <thead><tr><th>مجوز</th><th>تولیدکننده</th><th>سرپرست</th><th>کارگر</th><th>حسابدار</th></tr></thead>
+            <tbody>
+              <tr><td>تأیید کارکرد</td><td>✓</td><td>✓</td><td>—</td><td>—</td></tr>
+              <tr><td>قفل دوره مالی</td><td>—</td><td>—</td><td>—</td><td>✓</td></tr>
+              <tr><td>ثبت فروشگاه</td><td>✓</td><td>—</td><td>—</td><td>—</td></tr>
+              <tr><td>مدیریت کاربران</td><td>—</td><td>—</td><td>—</td><td>—</td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-integ">
+      <div class="vtitle"><div><h2>🔗 یکپارچه‌سازی</h2><p>تنظیم اتصال بک‌اند به بک‌اند — SSO، CLM، لجستیک و موجودی</p></div><span class="greetchip">🛡️ نقش مدیر سامانه</span></div>
+      <div class="grid2b">
+        <div class="panel glass gb">
+          <div class="pt"><h3>تنظیمات سرویس‌ها</h3><span class="chip grn">۴ سرویس فعال</span></div>
+          <div class="tblwrap">
+          <table class="dt">
+            <thead><tr><th>سرویس</th><th>نوع اتصال</th><th>تلاش مجدد</th><th>وضعیت</th><th></th></tr></thead>
+            <tbody>
+              <tr><td>SSO سازمانی</td><td>OAuth2</td><td>۵ مرتبه</td><td><span class="chip grn">متصل</span></td><td><button class="okbtn" onclick="toast('تست اتصال SSO موفق بود — پاسخ ۲۰۰ در ۳۲۰ms','ok')">تست اتصال</button></td></tr>
+              <tr><td>CLM قراردادها</td><td>REST / Webhook</td><td>۵ مرتبه</td><td><span class="chip grn">متصل</span></td><td><button class="okbtn" onclick="toast('تست اتصال CLM موفق بود','ok')">تست اتصال</button></td></tr>
+              <tr><td>لجستیک</td><td>REST</td><td>۳ مرتبه</td><td><span class="chip grn">متصل</span></td><td><button class="okbtn" onclick="toast('تست اتصال لجستیک موفق بود','ok')">تست اتصال</button></td></tr>
+              <tr><td>موجودی و انبار</td><td>REST / صف</td><td>۵ مرتبه</td><td><span class="chip grn">متصل</span></td><td><button class="okbtn" onclick="toast('تست اتصال موجودی موفق بود','ok')">تست اتصال</button></td></tr>
+            </tbody>
+          </table>
+          </div>
+          <p style="font-size:.78rem;color:var(--mut2);margin-top:12px">هر تغییر وضعیتِ اتصال بدون مداخله کاربر رخ نمی‌دهد؛ پیام‌های ناموفق در صف با «در انتظار همگام‌سازی» شفاف می‌مانند (SRS بخش یکپارچه‌سازی).</p>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>کلید و امنیت</h3><span class="chip grn">HMAC فعال</span></div>
+          <div class="projcard"><div class="pr1"><h4>امضای پیام‌ها</h4><span class="chip grn">HMAC-SHA256</span></div><div class="meta">کلید در سامانه مدیریت رمز نگهداری می‌شود — در این فایل نمایشی وجود ندارد</div></div>
+          <div class="projcard"><div class="pr1"><h4>چرخش کلید</h4><span class="chip sky">هر ۹۰ روز</span></div><div class="meta">آخرین چرخش: ۱ آذر ۱۴۰۵ • بعدی: ۱ اسفند</div></div>
+          <div class="projcard"><div class="pr1"><h4>لاگ دسترسی API</h4><span class="chip vio">۱۲٬۴۸۰ رویداد امروز</span></div><div class="meta">بدون مورد مشکوک • نرخ خطا ۰٫۲٪</div></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-alogs">
+      <div class="vtitle"><div><h2>📜 لاگ رویدادهای سامانه</h2><p>ردیابی کامل — هیچ سابقه پرداخت بازنویسی نمی‌شود</p></div><span class="greetchip">🛡️ نقش مدیر سامانه</span></div>
+      <div class="panel glass">
+        <div class="pt"><h3>رویدادهای امروز</h3><button class="btn ghost sm" onclick="toast('خروجی لاگ در نسخه نمایشی غیرفعال است','info')">📤 خروجی</button></div>
+        <div class="tblwrap">
+        <table class="dt">
+          <thead><tr><th>زمان</th><th>کاربر</th><th>رویداد</th><th>مرجع</th><th>وضعیت</th></tr></thead>
+          <tbody>
+            <tr><td>۰۹:۴۱</td><td>سارا محمدی</td><td>تأیید کارکرد ۶ نیرو</td><td>WO-۰۴۱</td><td><span class="chip grn">موفق</span></td></tr>
+            <tr><td>۰۹:۱۸</td><td>علی احمدی</td><td>مشاهده رهگیری بچ</td><td>B-1405-۰۱۷</td><td><span class="chip grn">موفق</span></td></tr>
+            <tr><td>۰۹:۰۲</td><td>نیلوفر حسینی</td><td>قفل دوره آبان</td><td>PER-1405-۰۸</td><td><span class="chip grn">موفق</span></td></tr>
+            <tr><td>۰۸:۴۲</td><td>سیستم</td><td>همگام‌سازی موجودی</td><td>MSG-۵۲۱۲</td><td><span class="chip grn">ارسال‌شده</span></td></tr>
+            <tr><td>۰۸:۳۰</td><td>رضا کریمی</td><td>ثبت کارکرد روزانه</td><td>WL-۱۸۸۳</td><td><span class="chip amb">در انتظار تأیید</span></td></tr>
+            <tr><td>۰۷:۵۵</td><td>مهدی رستمی</td><td>ثبت دستور کار</td><td>WO-۰۴۳</td><td><span class="chip grn">موفق</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <!-- ═══ ویوهای حسابدار ═══ -->
+    <div class="view" id="v-periods">
+      <div class="vtitle"><div><h2>🗓️ دوره‌های مالی</h2><p>باز، تأیید و قفل دوره — قفل فقط برای حسابدار مجاز است</p></div><span class="greetchip">🧾 نقش حسابدار</span></div>
+      <div class="sumrow">
+        <div class="sumcard glass"><b class="gradtext">۳</b><span>دوره باز</span></div>
+        <div class="sumcard glass"><b class="gradtext">۸</b><span>دوره قفل‌شده</span></div>
+        <div class="sumcard glass"><b style="color:var(--grn)">۷٬۴۲۰ م</b><span>جمع دستمزد سال (میلیون ریال)</span></div>
+        <div class="sumcard glass"><b>۲</b><span>سند تعدیل سال</span></div>
+      </div>
+      <div class="panel glass">
+        <div class="pt"><h3>دوره‌های ۱۴۰۵</h3><span class="chip amb">قفل فقط پس از تأیید همه کارکردها</span></div>
+        <div class="tblwrap">
+        <table class="dt">
+          <thead><tr><th>دوره</th><th>بازه</th><th>قلم کارکرد</th><th>در انتظار</th><th>جمع دستمزد (ریال)</th><th>وضعیت</th><th></th></tr></thead>
+          <tbody>
+            <tr><td>PER-1405-۰۹</td><td>آذر</td><td>۵۲</td><td>۱۸</td><td>۸۶۴٬۵۰۰٬۰۰۰</td><td><span class="chip grn">باز</span></td><td><button class="okbtn" onclick="lockPeriod(this,'آذر')">قفل دوره</button></td></tr>
+            <tr><td>PER-1405-۰۸</td><td>آبان</td><td>۶۱</td><td>۰</td><td>۹۲۳٬۰۰۰٬۰۰۰</td><td><span class="chip grn">باز</span></td><td><button class="okbtn" onclick="lockPeriod(this,'آبان')">قفل دوره</button></td></tr>
+            <tr><td>PER-1405-۰۷</td><td>مهر</td><td>۵۸</td><td>۰</td><td>۸۸۸٬۲۰۰٬۰۰۰</td><td><span class="chip vio">قفل‌شده</span></td><td><span class="no">قابل بازگشایی با مدیر</span></td></tr>
+            <tr><td>PER-1405-۰۶</td><td>شهریور</td><td>۴۹</td><td>۰</td><td>۷۹۰٬۴۰۰٬۰۰۰</td><td><span class="chip vio">قفل‌شده</span></td><td><span class="no">—</span></td></tr>
+          </tbody>
+        </table>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-acosts">
+      <div class="vtitle"><div><h2>🧮 بهای تمام‌شده</h2><p>هزینه هر قطعه به تفکیک دسته — از سندهای تأییدشده دوره</p></div><span class="greetchip">🧾 نقش حسابدار</span></div>
+      <div class="kpirow">
+        <div class="kcard glass"><div class="kt">قطعه A3 — انار</div><div class="kv gradtext">۳۱۲ م</div><div class="kd" style="color:var(--mut)">میلیون ریال • کامل</div></div>
+        <div class="kcard glass"><div class="kt">قطعه B1 — سیب</div><div class="kv gradtext">۱۹۸ م</div><div class="kd" style="color:var(--mut)">تا مرحله گلدهی</div></div>
+        <div class="kcard glass"><div class="kt">قطعه C2 — زعفران</div><div class="kv gradtext">۱۴۱ م</div><div class="kd" style="color:var(--mut)">کامل</div></div>
+        <div class="kcard glass"><div class="kt">قطعه D1 — انگور</div><div class="kv" style="color:var(--amb)">۸۷ م</div><div class="kd" style="color:var(--mut)">در حال جمع‌زدن — هزینه ناقص</div></div>
+      </div>
+      <div class="panel glass">
+        <div class="pt"><h3>ترکیب هزینه قطعه A3</h3><span class="chip vio">تأییدشده</span></div>
+        <div class="stackbar"><span class="sl">نهاده</span><div class="strack"><i style="width:38%;background:var(--gradSky)"></i></div><span class="sv">۱۱۸ م</span></div>
+        <div class="stackbar"><span class="sl">کارکرد نیرو</span><div class="strack"><i style="width:29%;background:var(--grad)"></i></div><span class="sv">۹۲ م</span></div>
+        <div class="stackbar"><span class="sl">ماشین‌آلات</span><div class="strack"><i style="width:19%;background:var(--gradAmb)"></i></div><span class="sv">۶۱ م</span></div>
+        <div class="stackbar"><span class="sl">خدمات</span><div class="strack"><i style="width:14%;background:var(--gradGrn)"></i></div><span class="sv">۴۱ م</span></div>
+        <div class="legend">
+          <span><i style="background:var(--gradSky)"></i>نهاده</span>
+          <span><i style="background:var(--grad)"></i>کارکرد</span>
+          <span><i style="background:var(--gradAmb)"></i>ماشین‌آلات</span>
+          <span><i style="background:var(--gradGrn)"></i>خدمات</span>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-vouchers">
+      <div class="vtitle"><div><h2>🧾 سندها و تعدیل</h2><p>سند تعدیل پس از قفل دوره — بازنویسی سابقه پرداخت ممنوع</p></div><span class="greetchip">🧾 نقش حسابدار</span></div>
+      <div class="grid2b">
+        <div class="panel glass" style="grid-row:span 2">
+          <div class="pt"><h3>سندهای ثبت‌شده</h3><span class="chip vio">۱۲ سند</span></div>
+          <div class="tblwrap">
+          <table class="dt">
+            <thead><tr><th>سند</th><th>نوع</th><th>شرح</th><th>مبلغ (ریال)</th><th>وضعیت</th></tr></thead>
+            <tbody id="voucher-body">
+              <tr><td>VC-۰۸۴</td><td><span class="chip amb">تعدیل</span></td><td>اصلاح نرخ سورت قطعه A3</td><td>+۱۲٬۵۰۰٬۰۰۰</td><td><span class="chip grn">تأییدشده</span></td></tr>
+              <tr><td>VC-۰۸۳</td><td><span class="chip sky">دستمزد</span></td><td>پرداخت دوره آبان</td><td>۹۲۳٬۰۰۰٬۰۰۰</td><td><span class="chip grn">پرداخت‌شده</span></td></tr>
+              <tr><td>VC-۰۸۱</td><td><span class="chip vio">پیمان</span></td><td>صورتحساب تراکتور مهر</td><td>۱۷۴٬۰۰۰٬۰۰۰</td><td><span class="chip grn">پرداخت‌شده</span></td></tr>
+            </tbody>
+          </table>
+          </div>
+        </div>
+        <div class="formpanel gb">
+          <h3>➕ ورودی جدید — سند تعدیل</h3>
+          <div class="formgrid">
+            <div class="fgrp" style="grid-column:1/-1"><label>شرح سند</label><input class="inp" id="vc-desc" placeholder="مثلاً اصلاح نرخ برداشت قطعه C2"></div>
+            <div class="fgrp"><label>مبلغ (ریال)</label><input class="inp" id="vc-amount" placeholder="مثلاً ۱۵٬۰۰۰٬۰۰۰"></div>
+            <div class="fgrp"><label>مرجع</label><select class="inp" id="vc-ref"><option>PER-1405-۰۹ (آذر)</option><option>PER-1405-۰۸ (آبان)</option><option>PER-1405-۰۷ (مهر — قفل‌شده)</option></select></div>
+          </div>
+          <button class="btn grad sm" style="margin-top:14px" onclick="addVoucher()">ثبت سند تعدیل</button>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>قاعده قفل دوره</h3></div>
+          <p style="color:var(--mut);font-size:.86rem">پس از قفل دوره، هیچ ویرایشی روی کارکردهای همان دوره ممکن نیست؛ اصلاح فقط با «سند تعدیل» ثبت و در بهای تمام‌شده دوره لحاظ می‌شود. ردپای کامل در لاگ ثبت می‌گردد.</p>
+          <div style="display:flex;gap:8px;margin-top:12px;flex-wrap:wrap"><span class="chip grn">بازنویسی ممنوع ✅</span><span class="chip vio">ردپای کامل در لاگ</span></div>
+        </div>
+      </div>
+    </div>
+
+    <div class="view" id="v-afin">
+      <div class="vtitle"><div><h2>📈 گزارش‌های مالی</h2><p>روند فروش و هزینه فصل — از سندهای تأییدشده</p></div><span class="greetchip">🧾 نقش حسابدار</span></div>
+      <div class="grid2b">
+        <div class="panel glass">
+          <div class="pt"><h3>روند فروش فصل (میلیون ریال)</h3><span class="chip vio">۹ هفته اخیر</span></div>
+          <svg class="linechart" viewBox="0 0 500 210" preserveAspectRatio="none">
+            <defs>
+              <linearGradient id="lga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#a78bfa" stop-opacity=".5"/><stop offset="1" stop-color="#ec4899" stop-opacity=".05"/></linearGradient>
+              <linearGradient id="lgl" x1="0" y1="0" x2="1" y2="0"><stop offset="0" stop-color="#a78bfa"/><stop offset="1" stop-color="#ec4899"/></linearGradient>
+            </defs>
+            <path d="M0,170 L62,150 L125,158 L187,120 L250,132 L312,92 L375,105 L437,70 L500,55 L500,210 L0,210 Z" fill="url(#lga)"/>
+            <path class="lcpath" d="M0,170 L62,150 L125,158 L187,120 L250,132 L312,92 L375,105 L437,70 L500,55" fill="none" stroke="url(#lgl)" stroke-width="3.5" stroke-linecap="round"/>
+            <circle cx="500" cy="55" r="5" fill="#ec4899" stroke="#fff" stroke-width="2"/>
+          </svg>
+          <div class="legend"><span><i style="background:var(--grad)"></i>فروش دو کانال — ▲ ۳۸٪ رشد از ابتدای فصل</span></div>
+        </div>
+        <div class="panel glass">
+          <div class="pt"><h3>هزینه‌ها به تفکیک دسته (فصل)</h3><button class="btn ghost sm" onclick="toast('خروجی اکسل در نسخه نمایشی غیرفعال است','info')">📤 اکسل</button></div>
+          <div class="hbar"><span class="hl">نهاده</span><div class="htrack"><i style="width:42%;background:var(--gradSky)"></i></div><span class="hv">۱٬۸۶۰ م</span></div>
+          <div class="hbar"><span class="hl">کارکرد</span><div class="htrack"><i style="width:33%;background:var(--grad)"></i></div><span class="hv">۱٬۴۷۰ م</span></div>
+          <div class="hbar"><span class="hl">ماشین‌آلات</span><div class="htrack"><i style="width:15%;background:var(--gradAmb)"></i></div><span class="hv">۶۶۰ م</span></div>
+          <div class="hbar"><span class="hl">خدمات</span><div class="htrack"><i style="width:10%;background:var(--gradGrn)"></i></div><span class="hv">۴۴۰ م</span></div>
+          <p style="font-size:.76rem;color:var(--mut2);margin-top:12px">ارقام به میلیون ریال • اجاره زمین در دسته «خدمات» لحاظ شده است.</p>
+        </div>
+      </div>
+    </div>
