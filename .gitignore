@@ -1,0 +1,16 @@
+# پایتون
+__pycache__/
+*.pyc
+.venv/
+venv/
+backend/keshtyar.db
+backend/.env
+
+# فرانت
+frontend/node_modules/
+frontend/dist/
+
+# محیط
+.env
+*.log
+.DS_Store
