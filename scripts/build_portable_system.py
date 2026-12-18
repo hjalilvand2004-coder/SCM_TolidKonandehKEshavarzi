@@ -4,7 +4,10 @@
 بانک SQLite بذرشده، فایل Start-Keshtyar360.bat و README.
 اجرا از ریشه مخزن: python3 scripts/build_portable_system.py
 """
+import ast
+import hashlib
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -23,6 +26,26 @@ WHEELS = os.path.join(CACHE, "wheels")
 def sh(cmd, **kw):
     print(f"  $ {cmd[:110]}")
     subprocess.run(cmd, shell=True, check=True, **kw)
+
+
+STDLIB_OK = set(sys.stdlib_module_names)
+
+
+def verify_runtime_imports(app_dir: str, sp_dir: str) -> list[str]:
+    """اسکن AST همه ایمپورت‌های بک‌اند → هر ماژول third-party باید پوشه‌ای در site-packages داشته باشد.
+    این گارد دقیقاً کلاس باگ «ModuleNotFoundError در بسته پرتیبل» را می‌گیرد."""
+    tops = set()
+    for dirpath, _dirs, files in os.walk(app_dir):
+        for fn in files:
+            if fn.endswith(".py"):
+                tree = ast.parse(open(os.path.join(dirpath, fn), encoding="utf-8").read())
+                for node in ast.walk(tree):
+                    if isinstance(node, ast.Import):
+                        tops.update(a.name.split(".")[0] for a in node.names)
+                    elif isinstance(node, ast.ImportFrom) and node.level == 0 and node.module:
+                        tops.add(node.module.split(".")[0])
+    have = set(os.listdir(sp_dir))
+    return sorted(t for t in tops if t not in STDLIB_OK and t not in have and t != "app")
 
 
 def main():
@@ -45,16 +68,34 @@ def main():
         f.write("python312.zip\n.\nLib\\site-packages\nimport site\n")
 
     # ۲) wheels ویندوز (win_amd64 / cp312) — بدون کامپایل
-    if not os.path.isdir(WHEELS) or not os.listdir(WHEELS):
-        print("↓ دانلود وابستگی‌ها برای win_amd64…")
+    #    منبعِ حقیقت: backend/requirements.txt (نه فهرست هاردکد!) — sync با hash
+    reqs = [ln.strip() for ln in open(os.path.join(ROOT, "backend", "requirements.txt"), encoding="utf-8")
+            if ln.strip() and not ln.startswith("#")]
+    pkgs = " ".join(re.split(r"[\[<>=~!;\s]+", r)[0] for r in reqs)
+    req_hash = hashlib.sha256(" ".join(sorted(reqs)).encode()).hexdigest()[:12]
+    hash_file = os.path.join(WHEELS, ".reqs-hash")
+    need = (not os.path.isdir(WHEELS) or not os.listdir(WHEELS)
+            or not os.path.exists(hash_file) or open(hash_file).read().strip() != req_hash)
+    if need:
+        print(f"↓ دانلود وابستگی‌ها برای win_amd64: {pkgs}")
+        os.makedirs(WHEELS, exist_ok=True)
+        for stale in os.listdir(WHEELS):
+            os.remove(os.path.join(WHEELS, stale))
         sh(f"{sys.executable} -m pip download --platform win_amd64 --python-version 312 "
-           f"--only-binary=:all: -d {WHEELS} fastapi uvicorn sqlalchemy PyJWT")
+           f"--only-binary=:all: -d {WHEELS} {pkgs}")
+        with open(hash_file, "w") as f:
+            f.write(req_hash)
     for w in os.listdir(WHEELS):
         if w.endswith(".whl"):
             with zipfile.ZipFile(os.path.join(WHEELS, w)) as z:
                 z.extractall(os.path.join(runtime, "Lib", "site-packages"))
     n_pkgs = len([w for w in os.listdir(WHEELS) if w.endswith(".whl")])
     print(f"  ✓ {n_pkgs} بسته در runtime/Lib/site-packages نصب شد")
+
+    # ۲‌ب) گارد: هر ایمپورت third-party از app/ باید در runtime موجود باشد
+    missing = verify_runtime_imports(os.path.join(OUT, "app"), os.path.join(runtime, "Lib", "site-packages"))
+    if missing:
+        raise SystemExit(f"✗ ماژول(های) گمشده در runtime: {missing} — requirements.txt را کامل کنید")
 
     # ۳) کد بک‌اند و فرانت بیلدشده
     shutil.copytree(os.path.join(ROOT, "backend", "app"), os.path.join(OUT, "app"),
