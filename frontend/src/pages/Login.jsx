@@ -27,6 +27,7 @@ export default function Login({ onBack }) {
     setBusy(true)
     try {
       const user = await login(u, p)
+      navigate('/')
       toast(`خوش آمدید، ${user.name} — نقش: ${ROLES[user.role]?.name ?? user.role}`, 'ok')
     } catch (err) {
       toast(err.message || 'ورود ناموفق بود', 'warn')
@@ -41,6 +42,7 @@ export default function Login({ onBack }) {
     setBusy(true)
     try {
       const user = await login('buyer', DEMO_PASSWORD)
+      navigate('/')
       toast(`${regName} عزیز — حساب نمایشی خریدار آماده شد (حساب دمو: علی احمدی)`, 'ok')
     } catch (err) {
       toast(err.message, 'warn')
@@ -76,7 +78,7 @@ export default function Login({ onBack }) {
 
           {tab === 'login' ? (
             <form onSubmit={submit} id="lg-login">
-              <label>نقش خود را انتخاب کنید — منو، تم رنگی و ورودی‌ها بر اساس نقش تغییر می‌کند:</label>
+              <label>ورود پرسنل بک‌آفیس — نقش خود را انتخاب کنید — منو، تم رنگی و ورودی‌ها بر اساس نقش تغییر می‌کند:</label>
               <div className="rolechips">
                 {Object.entries(ROLES).map(([key, r]) => (
                   <button type="button" key={key} className={`rc ${role === key ? 'sel' : ''}`}

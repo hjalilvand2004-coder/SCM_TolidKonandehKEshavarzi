@@ -12,7 +12,7 @@ from .database import Base, SessionLocal, engine
 from .models import SystemSetting
 from .routers import (accountant, admin, analytics, assistant, auth, buyer,
                       channels, commands, finance, integration_events,
-                      inventory, ops, payroll, producer, supervisor,
+                      inventory, ops, payroll, producer, shop, supervisor,
                       workdesk, worker)
 from .seed import seed_if_empty
 from .seed_v3 import seed_v3_if_empty
@@ -41,7 +41,7 @@ def public_theme_default():
             "palette": rows.get("theme_palette") or "aurora"}
 
 
-for r in (auth, admin, producer, supervisor, worker, accountant, buyer,
+for r in (auth, admin, producer, supervisor, worker, accountant, buyer, shop,
           ops, inventory, finance, payroll, channels, workdesk, assistant,
           integration_events, analytics, commands):
     app.include_router(r.router)

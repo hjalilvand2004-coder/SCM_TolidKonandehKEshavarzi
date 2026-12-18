@@ -243,3 +243,18 @@ class SystemSetting(Base):
     key = Column(String(64), primary_key=True)
     value = Column(String(240), default="")
     updated_at = Column(String(24), default="")
+
+
+class ShopInquiry(Base):
+    """درخواست خرید بازدیدکننده بدون حساب — از ویترین عمومی فروشگاه (نسخه ۳٫۳)."""
+    __tablename__ = "shopinquiries"
+    id = Column(Integer, primary_key=True)
+    code = Column(String(24), unique=True, default="")
+    name = Column(String(120), nullable=False)
+    phone = Column(String(32), default="")
+    product_id = Column(Integer, ForeignKey("products.id"), nullable=True)
+    qty = Column(Integer, default=1)
+    note = Column(String(240), default="")
+    ts = Column(String(24), default="")
+    status = Column(String(24), default="new")  # new|contacted|done
+    product = relationship("Product")

@@ -16,7 +16,7 @@ import Analytics from '../pages/Analytics.jsx'
 import CommandAgent from './CommandAgent.jsx'
 
 const MENUS = {
-  admin:      { views: AdminDash,      items: [['desk', 'میز کار', '🧭'], ['home', 'پنل مدیریت', '🛡️'], ['analytics', 'گزارش تحلیلی', '🔮'], ['ops', 'عملیات و مالی', '⚙️'], ['books', 'دفاتر قانونی', '📚'], ['users', 'کاربران و نقش‌ها', '👥'], ['integ', 'یکپارچه‌سازی', '🔗'], ['logs', 'لاگ رویدادها', '📜']] },
+  admin:      { views: AdminDash,      items: [['desk', 'میز کار', '🧭'], ['home', 'پنل مدیریت', '🛡️'], ['analytics', 'گزارش تحلیلی', '🔮'], ['ops', 'عملیات و مالی', '⚙️'], ['books', 'دفاتر قانونی', '📚'], ['users', 'کاربران و نقش‌ها', '👥'], ['integ', 'یکپارچه‌سازی', '🔗'], ['logs', 'لاگ رویدادها', '📜'], ['web', 'وب‌سایت و فروشگاه', '🌐']] },
   producer:   { views: ProducerDash,   items: [['desk', 'میز کار', '🧭'], ['home', 'داشبورد', '📊'], ['analytics', 'گزارش تحلیلی', '🔮'], ['land', 'زمین و تولید', '🗺️'], ['labor', 'کارکرد و دستمزد', '👷'], ['harvest', 'برداشت و بچ', '🍇'], ['ops', 'عملیات و فروش', '⚙️'], ['shop', 'فروشگاه', '🛒'], ['reports', 'گزارش‌ها', '📈']] },
   supervisor: { views: SupervisorDash, items: [['desk', 'میز کار', '🧭'], ['plan', 'برنامه برداشت', '🗓️'], ['teams', 'تیم‌ها و ظرفیت', '🧑‍🌾'], ['approve', 'تأیید کارکرد', '✅'], ['ops', 'انبار و قرارداد', '⚙️'], ['quality', 'کیفیت و سورت', '🏷️']] },
   worker:     { views: WorkerDash,     items: [['desk', 'میز کار من', '🧭'], ['today', 'دستور کار امروز', '📋'], ['log', 'ثبت کارکرد', '✍️'], ['pay', 'دستمزد من', '💰']] },

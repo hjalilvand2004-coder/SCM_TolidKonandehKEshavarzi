@@ -1,4 +1,5 @@
 """پنل مدیر سامانه — کاربران، یکپارچه‌سازی، لاگ و پایش فرم‌ها."""
+import json
 import random
 import secrets
 from datetime import datetime
@@ -11,7 +12,7 @@ from ..database import get_db
 from ..deps import require_role
 from ..config import APP_VERSION, THEME_MODES, THEME_PALETTES
 from ..models import (IntegrationOutbox, IntegrationService,
-                      OptionalFieldProbe, SystemLog, SystemSetting, User)
+                      OptionalFieldProbe, ShopInquiry, SystemLog, SystemSetting, User)
 from ..security import hash_password
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_role("admin"))])
@@ -141,3 +142,36 @@ def set_theme_default(body: ThemeDefault, db: Session = Depends(get_db),
     db.commit()
     return {"ok": True, "mode": body.mode, "palette": body.palette,
             "message": f"پیش‌فرض تم سامانه روی «{THEME_MODES[body.mode]} / {THEME_PALETTES[body.palette]}» ثبت شد"}
+
+
+class ShopContentIn(BaseModel):
+    content: dict
+
+
+@router.put("/shop-content")
+def set_shop_content(body: ShopContentIn, db: Session = Depends(get_db),
+                     user: User = Depends(require_role("admin"))):
+    """بارگذاری محتوای وب‌سایت عمومی: بنرها، معرفی شرکت، آمار و تماس."""
+    from ..routers.shop import DEFAULT_CONTENT
+    c = body.content
+    if not isinstance(c.get("banners"), list) or len(c["banners"]) != 3:
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "سه بنر لازم است")
+    row = db.get(SystemSetting, "shop_content")
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    val = json.dumps(c, ensure_ascii=False)
+    if row:
+        row.value, row.updated_at = val, ts
+    else:
+        db.add(SystemSetting(key="shop_content", value=val, updated_at=ts))
+    db.add(SystemLog(ts=ts, username=user.username, event="بارگذاری محتوای وب‌سایت فروشگاه", ref="shop-content"))
+    db.commit()
+    return {"ok": True, "message": "محتوای وب‌سایت به‌روزرسانی شد — ویترین عمومی همین حالا نشان می‌دهد"}
+
+
+@router.get("/shop-inquiries")
+def shop_inquiries(db: Session = Depends(get_db)):
+    rows = db.query(ShopInquiry).order_by(ShopInquiry.id.desc()).all()
+    return {"inquiries": [
+        {"code": r.code, "name": r.name, "phone": r.phone, "qty": r.qty,
+         "product": r.product.name if r.product else "مشاوره خرید", "note": r.note, "ts": r.ts, "status": r.status}
+        for r in rows]}

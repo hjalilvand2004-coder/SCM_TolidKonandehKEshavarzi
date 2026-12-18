@@ -1,16 +1,28 @@
-import { StrictMode, useState } from 'react'
+import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './fonts.css'
 import './styles.css'
 import { AuthProvider, useAuth } from './auth.jsx'
 import { ToastProvider } from './components/ui.jsx'
-import Landing from './pages/Landing.jsx'
+import Storefront from './pages/Storefront.jsx'
+import Shop from './pages/Shop.jsx'
 import Login from './pages/Login.jsx'
 import AppShell from './components/AppShell.jsx'
+import { navigate } from './router.js'
+
+function usePath() {
+  const [path, setPath] = useState(window.location.pathname)
+  useEffect(() => {
+    const on = () => setPath(window.location.pathname)
+    window.addEventListener('popstate', on)
+    return () => window.removeEventListener('popstate', on)
+  }, [])
+  return path
+}
 
 function Root() {
   const { user, booting } = useAuth()
-  const [route, setRoute] = useState('landing') // landing | login
+  const path = usePath()
 
   if (booting) {
     return (
@@ -22,9 +34,10 @@ function Root() {
     )
   }
 
-  if (user) return <AppShell />
-  if (route === 'login') return <Login onBack={() => setRoute('landing')} />
-  return <Landing onEnter={() => setRoute('login')} />
+  if (path === '/shop') return <Shop />
+  if (path === '/login' && !user) return <Login onBack={() => navigate('/')} />
+  if (user) return user.role === 'buyer' ? <Shop /> : <AppShell />
+  return <Storefront />
 }
 
 createRoot(document.getElementById('root')).render(
@@ -40,7 +53,7 @@ createRoot(document.getElementById('root')).render(
   </StrictMode>,
 )
 
-/* آسمان پرستاره — همان پس‌زمینه نسخه پرتیبل */
+/* آسمان پرستاره — فقط برای بک‌آفیس و صفحه ورود؛ ویترین پس‌زمینه مات خودش را دارد */
 function Stars() {
   return <canvas id="stars" ref={(el) => {
     if (!el || el.__run) return
