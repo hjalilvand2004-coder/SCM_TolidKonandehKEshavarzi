@@ -76,6 +76,12 @@ class ContractRef(Base):
     installments = Column(Integer, default=2)                   # تعداد اقساط
     annual_rent_rial = Column(Integer, default=0)
     drift_note = Column(String(240), default="")                # اختلاف داده محلی و قرارداد منبع
+    clm_code = Column(String(32), default="")                   # کد پرونده در سامانه CLM (8072)
+    clm_status = Column(String(32), default="")                 # وضعیت خام CLM
+    clm_stage = Column(String(24), default="")                  # مرحله نگاشت‌شده هشت‌گانه
+    clm_amount_rial = Column(Integer, default=0)
+    clm_renew_due = Column(String(32), default="")
+    clm_synced_at = Column(String(40), default="")              # زمان آخرین همگام‌سازی موفق
     party = relationship("Party")
 
 
@@ -375,6 +381,20 @@ class IntegrationEvent(Base):
     status = Column(String(16), default="pending")              # out: pending|sent|failed — in: done|duplicate|error
     attempts = Column(Integer, default=0)
     last_error = Column(String(240), default="")
+    created_at = Column(DateTime, default=datetime.utcnow)
+
+
+class CommandLog(Base):
+    """ممیزی ویجت فرمان هوشمند — فرمان، پلان، نتیجه؛ اجرای اقدام فقط با مجوز و تأیید کاربر."""
+    __tablename__ = "commandlogs"
+    id = Column(Integer, primary_key=True)
+    user_id = Column(Integer, ForeignKey("users.id"), nullable=True)
+    username = Column(String(80), default="")
+    text = Column(String(300), default="")
+    intent = Column(String(40), default="")
+    params = Column(Text, default="{}")
+    status = Column(String(16), default="parsed")               # parsed|executed|denied|failed|confirmed
+    result = Column(String(300), default="")
     created_at = Column(DateTime, default=datetime.utcnow)
 
 

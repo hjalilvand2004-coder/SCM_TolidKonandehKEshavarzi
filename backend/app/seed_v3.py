@@ -219,6 +219,11 @@ def seed_v3_if_empty(db: Session) -> bool:
             ("101", orders["SO-212"].total_rial, 0, {"channel": "shop"}),
             ("111", 0, orders["SO-212"].total_rial, {"channel": "shop"}),
         ], "دریافت وجه SO-212 با استعلام درگاه"),
+        # سرمایه افتتاحیه سازمان — پوشش جریان نقد حقوق پرداخت‌شده؛ ترازنامه را متوازن نگه می‌دارد
+        ("equity_open", "OPEN-1", "", [
+            ("101", 1_200_000_000, 0, {}),
+            ("301", 0, 1_200_000_000, {}),
+        ], "سرمایه اولیه سازمان — سند افتتاحیه"),
     ]
     for etype, eref, eextra, lines, memo in je_specs:
         db.flush()  # کد سند از شمارش واقعی بانک — pending ها هم دیده شوند

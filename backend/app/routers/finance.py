@@ -255,3 +255,119 @@ def settle(code: str, body: SettleIn, db: Session = Depends(get_db), user: User 
     db.commit()
     return {"message": f"تسویه {s.code} ثبت شد — مانده باز {oi.open_rial:,} ریال".replace(",", "٬"),
             "journal_code": entry.code, "duplicate": existed}
+
+
+# ═══════════ دفاتر قانونی حسابداری (فصل ۳ SRS — FIN-06) ═══════════
+
+@router.get("/journal-book")
+def journal_book(db: Session = Depends(get_db), period: str = "PER-1405-09"):
+    """دفتر روزنامه — ترتیب زمانی همه سندها با سطرهای دوطرفه و جمع هر سند."""
+    rows = db.query(JournalEntry).filter(JournalEntry.period_code == period).order_by(JournalEntry.id).all()
+    out, run_d, run_c = [], 0, 0
+    for e in rows:
+        d = sum(l.debit_rial for l in e.lines)
+        c = sum(l.credit_rial for l in e.lines)
+        run_d += d
+        run_c += c
+        out.append({"code": e.code, "posted_at": e.posted_at.strftime("%Y-%m-%d") if e.posted_at else "—",
+                    "memo": e.memo, "event_ref": e.event_ref,
+                    "lines": [{"account": f"{l.account_code}", "debit": l.debit_rial, "credit": l.credit_rial,
+                               "dims": "، ".join(x for x in [l.farm, l.plot_code, l.batch_code, l.channel, l.party_code] if x) or "—"}
+                              for l in e.lines],
+                    "total": d, "running": run_d})
+    return {"period": period, "rows": out,
+            "totals": {"debit": run_d, "credit": run_c, "balanced": run_d == run_c},
+            "note": "دفتر روزنامه — ترتیب زمانی ثبت؛ مبنا: سندهای قطعی دوطرفه"}
+
+
+@router.get("/subsidiary-ledger")
+def subsidiary_ledger(db: Session = Depends(get_db), account: str = "111"):
+    """دفتر معین — سطرهای یک حساب کل با طرف حساب و مانده اجرایی."""
+    acc = db.query(ChartAccount).filter(ChartAccount.code == account).first()
+    if not acc:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "حساب یافت نشد")
+    lines = (db.query(JournalLine).filter(JournalLine.account_code == account,
+                                          JournalLine.entry.has(JournalEntry.status == "posted"))
+             .order_by(JournalLine.id).all())
+    run = 0
+    rows = []
+    for l in lines:
+        run += l.debit_rial - l.credit_rial
+        rows.append({"entry": l.entry.code, "date": l.entry.posted_at.strftime("%Y-%m-%d") if l.entry.posted_at else "—",
+                     "memo": l.entry.memo, "side": "؛ ".join(x for x in [l.party_code, l.plot_code, l.batch_code, l.channel] if x) or "عمومی",
+                     "debit": l.debit_rial, "credit": l.credit_rial, "balance": run})
+    return {"account": account, "name": acc.name, "kind_fa": KIND_FA[acc.kind],
+            "rows": rows, "closing": run,
+            "note": "مانده اجرایی = بدهکار − بستانکار به ترتیب ثبت"}
+
+
+@router.get("/party-ledger")
+def party_ledger(db: Session = Depends(get_db), party: str = "PRT-12"):
+    """دفتر خاص (طرف حساب) — همه سطرهای یک طرف در همه حساب‌ها + اقلام باز."""
+    from ..models_v3 import Party as _Party
+    p = db.query(_Party).filter(_Party.code == party).first()
+    if not p:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "طرف تجاری یافت نشد")
+    lines = (db.query(JournalLine).filter(JournalLine.party_code == party,
+                                          JournalLine.entry.has(JournalEntry.status == "posted"))
+             .order_by(JournalLine.id).all())
+    run = 0
+    rows = [{"entry": l.entry.code, "account": l.account_code,
+             "memo": l.entry.memo, "debit": l.debit_rial, "credit": l.credit_rial,
+             "balance": (run := run + l.debit_rial - l.credit_rial)} for l in lines]
+    open_items = [{"code": oi.code, "kind": oi.kind, "ref": oi.ref,
+                   "open_rial": oi.open_rial} for oi in db.query(OpenItem).filter(OpenItem.party_id == p.id).all()]
+    return {"party": p.code, "name": p.name, "rows": rows, "closing": run,
+            "open_items": open_items,
+            "note": "دفتر خاص طرف حساب — همه حساب‌ها؛ مانده باز اقلام برای تطبیق"}
+
+
+@router.get("/balance-sheet")
+def balance_sheet(db: Session = Depends(get_db)):
+    """ترازنامه — دارایی/بدهی/حقوق صاحبان از مانده حساب‌های قطعی."""
+    bal = {a.code: account_balance(db, a.code) for a in db.query(ChartAccount).all()}
+    assets = [{"code": c, "name": n, "balance": bal[c]} for c, n in
+              [("101", "بانک"), ("110", "صندوق"), ("111", "دریافتنی از مشتریان"),
+               ("133", "موجودی محصول"), ("120", "موجودی نهاده")] if bal.get(c)]
+    liabilities = [{"code": c, "name": n, "balance": -bal[c]} for c, n in
+                   [("211", "پرداختنی به تأمین‌کنندگان"), ("212", "دستمزد پرداختنی")] if bal.get(c)]
+    revenue = sum(-bal[c] for c in ["401"] if bal.get(c))
+    expense = sum(bal[c] for c in ["511", "512", "513", "521", "531"] if bal.get(c))
+    profit = revenue - expense
+    equity = [{"code": "301", "name": "سرمایه", "balance": -bal.get("301", 0)},
+              {"code": "—", "name": "سود (زیان) دوره", "balance": profit}]
+    total_a = sum(a["balance"] for a in assets)
+    total_l = sum(l["balance"] for l in liabilities)
+    total_e = sum(x["balance"] for x in equity)
+    return {"assets": assets, "liabilities": liabilities, "equity": equity,
+            "totals": {"assets": total_a, "liabilities": total_l, "equity": total_e,
+                       "balanced": abs(total_a - (total_l + total_e)) < 1},
+            "revenue_expense": {"revenue": revenue, "expense": expense, "profit": profit},
+            "note": "مانده‌ها از سندهای قطعی؛ بدهی و سرمایه به ماهیت بستانکار نمایش داده می‌شوند"}
+
+
+@router.get("/tax-balance-sheet")
+def tax_balance_sheet(db: Session = Depends(get_db)):
+    """ترازنامه مالیاتی — صورت پیش‌نویس با تعدیل‌های مالیاتی نسخه‌دار؛ تصویب مسئول مالی لازم است."""
+    base = balance_sheet(db)
+    taxable_profit = max(0, base["totals"]["equity"] - base["totals"]["liabilities"] - (account_balance(db, "301") or 0))
+    adjustments = [
+        {"item": "سود مشمول مالیات (پیش‌نویس)", "amount": taxable_profit,
+         "rule": "نسخه ۱ — مبنای حقوق صاحبان منهای سرمایه"},
+        {"item": "مالیات برآوردی ۲۵٪ (نمایشی)", "amount": int(taxable_profit * 0.25),
+         "rule": "نرخ نمایشی — جدول مصوب جایگزین می‌شود"},
+    ]
+    return {"base_totals": base["totals"], "adjustments": adjustments,
+            "status": "پیش‌نویس — نیاز به تصویب مسئول مالی پیش از ارسال",
+            "note": "شکل نهایی ملاک نظام مالیاتی در P1؛ این خروجی فقط پایه رسیدگی است (FIN-07)"}
+
+
+@router.get("/books")
+def books_index():
+    return {"books": [
+        {"code": "journal", "name": "دفتر روزنامه", "endpoint": "/api/finance/journal-book"},
+        {"code": "subsidiary", "name": "دفتر معین", "endpoint": "/api/finance/subsidiary-ledger?account="},
+        {"code": "party", "name": "دفتر خاص (طرف حساب)", "endpoint": "/api/finance/party-ledger?party="},
+        {"code": "balance", "name": "ترازنامه", "endpoint": "/api/finance/balance-sheet"},
+        {"code": "tax", "name": "ترازنامه مالیاتی", "endpoint": "/api/finance/tax-balance-sheet"},
+    ]}

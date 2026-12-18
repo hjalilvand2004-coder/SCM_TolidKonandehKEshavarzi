@@ -1,5 +1,5 @@
 /* عملیات و مالی — طرف‌ها، قرارداد CLM، خرید، انبار، دفتر، حقوق، کانال‌ها، رویدادها (SRS ۰٫۴) */
-import { useEffect, useState } from 'react'
+import { useState } from 'react'
 import { api } from '../api.js'
 import { Chip, Panel, Table, Loading, fa, faMoney, useToast, useViewData } from '../components/ui.jsx'
 
@@ -77,12 +77,57 @@ function Parties({ canEdit }) {
 
 function Contracts() {
   const { data } = useViewData(() => api.get('/api/ops/contracts'))
+  const { data: clm, refresh: refreshClm } = useViewData(() => api.get('/api/ops/contracts/clm/status'))
+  const [syncing, setSyncing] = useState(false)
+  const [live, setLive] = useState(null)
+  const toast = useToast()
+  const syncNow = async () => {
+    setSyncing(true)
+    try { const r = await api.post('/api/ops/contracts/clm/sync'); setLive(r); toast(r.connected ? `همگام‌سازی موفق — ${r.files_total} پرونده از CLM` : r.error, r.connected ? 'grn' : 'amb'); refreshClm() }
+    catch (e) { toast(e.message, 'amb') }
+    setSyncing(false)
+  }
+  const testConn = async () => {
+    try { const r = await api.post('/api/ops/contracts/clm/test'); toast(r.message, r.ok ? 'grn' : 'amb') }
+    catch (e) { toast(e.message, 'amb') }
+  }
   if (!data) return <Loading />
+  const clmRows = (live?.connected ? live.mapped : null) || []
+  const clmAlerts = (live?.connected ? live.alerts : null) || []
   return (
-    <Panel title="📜 قراردادها — هشت مرحله CLM، فقط نسخه معتبر" sub={<Chip tone="vio">OPS-03</Chip>}>
+    <>
+      <Panel title="🔗 اتصال به سامانه مدیریت قراردادها (CLM — پورت 8072)" sub={<Chip tone="vio">فصل ۸ SRS — اتصال واقعی</Chip>}
+        action={<div style={{ display: 'flex', gap: 8 }}>
+          <button className="okbtn sm" onClick={testConn}>تست اتصال</button>
+          <button className="okbtn sm" disabled={syncing} onClick={syncNow}>{syncing ? 'در حال همگام‌سازی…' : 'همگام‌سازی زنده'}</button>
+        </div>}>
+        {clm && (
+          <div className="wnote">آدرس: {clm.base_url} • آخرین همگام‌سازی موفق: <b>{clm.last_sync}</b> • پرونده‌های نگاشت‌شده: {fa(clm.synced_contracts)} — {clm.note}</div>
+        )}
+        {clmRows.map((m, i) => (
+          <div className="clmcard" key={i}>
+            <div className="c1"><b>{m.clm_file}</b><span>{m.title}</span><Chip tone={m.clm_status === 'فعال' ? 'grn' : 'vio'}>{m.clm_status}</Chip>
+              <Chip tone={m.risk_level === 'بالا' || m.risk_level === 'بحرانی' ? 'amb' : 'sky'}>ریسک {m.risk_level}</Chip></div>
+            <div className="stage8">{Array.from({ length: m.stages_total || 8 }).map((_, si) => (
+              <span key={si} className={si < (m.stage_index || 0) ? 'done' : ''} />))}
+            </div>
+            <div className="c2">طرف: {m.counterparty} • مبلغ: {faMoney(m.amount_rial)} ریال • پایان: {m.end_date} • نسخه‌ها: {fa(m.versions || 0)} • تعهد معوق: {fa(m.obligations_overdue || 0)} • ↔ قرارداد محلی: {m.our_contract}</div>
+            {m.drift && <div className="clmalert">⚖️ {m.drift}</div>}
+          </div>
+        ))}
+        {clmAlerts.map((a, i) => (
+          <div className={`clmalert ${a.level === 'بحرانی' ? 'crit' : ''}`} key={`al-${i}`}>
+            {a.level === 'بحرانی' ? '🔴' : '🟡'} [{a.kind}] {a.title} — {a.detail} {a.due_date ? `(سررسید: ${a.due_date})` : ''}
+          </div>
+        ))}
+        {live && !live.connected && <div className="clmalert crit">🔌 {live.error} — {live.note}</div>}
+        {!live && !clm?.synced_contracts && <div className="wnote">هنوز همگام‌سازی زنده انجام نشده — با «تست اتصال» و سپس «همگام‌سازی زنده» وضعیت واقعی قراردادها را از CLM بگیرید.</div>}
+      </Panel>
+      <Panel title="📜 قراردادها — هشت مرحله CLM، فقط نسخه معتبر" sub={<Chip tone="vio">OPS-03</Chip>}>
       {data.rows.map((c) => (
         <div className="contractcard" key={c.code}>
-          <div className="c1"><b>{c.code}</b><Chip tone="vio">{c.kind}</Chip><Chip tone="grn">نسخه {fa(c.version)}</Chip></div>
+          <div className="c1"><b>{c.code}</b><Chip tone="vio">{c.kind}</Chip><Chip tone="grn">نسخه {fa(c.version)}</Chip>
+            {c.clm_code && c.clm_code !== '' && <Chip tone="sky">CLM: {c.clm_code}</Chip>}</div>
           <div className="cstages">
             {data.stages.map((s, i) => (
               <span key={s} className={`stage ${i <= c.stage_index ? 'done' : ''}`}>{s}</span>
@@ -93,6 +138,7 @@ function Contracts() {
         </div>
       ))}
     </Panel>
+    </>
   )
 }
 

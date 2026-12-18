@@ -9,9 +9,10 @@ from starlette.responses import FileResponse
 
 from .config import APP_NAME, APP_VERSION, CORS_ORIGINS, FRONTEND_DIST
 from .database import Base, SessionLocal, engine
-from .routers import (accountant, admin, assistant, auth, buyer, channels,
-                      finance, integration_events, inventory, ops, payroll,
-                      producer, supervisor, workdesk, worker)
+from .routers import (accountant, admin, analytics, assistant, auth, buyer,
+                      channels, commands, finance, integration_events,
+                      inventory, ops, payroll, producer, supervisor,
+                      workdesk, worker)
 from .seed import seed_if_empty
 from .seed_v3 import seed_v3_if_empty
 
@@ -29,7 +30,7 @@ app.add_middleware(
 
 for r in (auth, admin, producer, supervisor, worker, accountant, buyer,
           ops, inventory, finance, payroll, channels, workdesk, assistant,
-          integration_events):
+          integration_events, analytics, commands):
     app.include_router(r.router)
 
 
@@ -41,6 +42,14 @@ def _ensure_columns():
         if "market_source_ref" not in cols:
             with engine.begin() as conn:
                 conn.execute(text("ALTER TABLE orders ADD COLUMN market_source_ref VARCHAR(48) DEFAULT ''"))
+    if "contractrefs" in insp.get_table_names():
+        cols = {c["name"] for c in insp.get_columns("contractrefs")}
+        for col, typ in [("clm_code", "VARCHAR(32) DEFAULT ''"), ("clm_status", "VARCHAR(32) DEFAULT ''"),
+                         ("clm_stage", "VARCHAR(24) DEFAULT ''"), ("clm_amount_rial", "INTEGER DEFAULT 0"),
+                         ("clm_renew_due", "VARCHAR(32) DEFAULT ''"), ("clm_synced_at", "VARCHAR(40) DEFAULT ''")]:
+            if col not in cols:
+                with engine.begin() as conn:
+                    conn.execute(text(f"ALTER TABLE contractrefs ADD COLUMN {col} {typ}"))
     if "reservations" in insp.get_table_names():
         cols = {c["name"] for c in insp.get_columns("reservations")}
         if "resolved" not in cols:

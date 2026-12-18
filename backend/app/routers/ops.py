@@ -280,3 +280,36 @@ def dossier(code: str, db: Session = Depends(get_db)):
         "meta": {"freshness": fresh_now(), "scope": "دسترسی بر اساس محدوده مجاز کاربر کنترل شده است",
                  "note": "هر عدد مستند به رکورد منبع است — برای جزئیات روی هر مرحله به ماژول مربوط بروید"},
     }
+
+
+# ═══════════ اتصال واقعی به سامانه CLM (پورت 8072 — فصل ۸ SRS) ═══════════
+
+@router.post("/contracts/clm/test")
+def clm_test(user: User = Depends(require_role("admin", "producer", "accountant"))):
+    """تست اتصال واقعی به سرور CLM — نسخه و تأخیر واقعی."""
+    from ..services_clm import CLMUnavailable, clm_ping
+    try:
+        r = clm_ping()
+        return {"ok": True, "message": f"اتصال برقرار شد — {r['title']} نسخه {r['version']} ({r['latency_ms']}ms)", **r}
+    except (CLMUnavailable, Exception) as e:
+        return {"ok": False, "message": f"اتصال ناموفق: {e.__class__.__name__} — آداپتور در صف تلاش مجدد می‌ماند"}
+
+
+@router.post("/contracts/clm/sync")
+def clm_sync(db: Session = Depends(get_db), user: User = Depends(require_role("admin", "producer", "accountant"))):
+    """همگام‌سازی زنده پرونده‌های قرارداد از CLM — مرحله، نسخه معتبر، سررسید، تعهد و مغایرت‌ها."""
+    from ..services_clm import sync_contracts
+    return sync_contracts(db, user.name)
+
+
+@router.get("/contracts/clm/status")
+def clm_status(db: Session = Depends(get_db)):
+    """آخرین وضعیت معتبر بدون تماس زنده — با زمان آخرین همگام‌سازی (رفتار قطعی SRS)."""
+    from ..services_clm import CLM_BASE_URL
+    rows = (db.query(ContractRef).filter(ContractRef.clm_code != "").all())
+    last = max((c.clm_synced_at for c in rows), default="")
+    return {"base_url": CLM_BASE_URL, "synced_contracts": len(rows),
+            "last_sync": last or "هنوز همگام‌سازی نشده",
+            "rows": [{"our": c.code, "clm": c.clm_code, "status": c.clm_status or "—",
+                      "stage": c.clm_stage or c.stage, "synced_at": c.clm_synced_at or "—"} for c in rows],
+            "note": "داده این نما از آخرین همگام‌سازی موفق است — به‌عنوان وضعیت لحظه‌ای نمایش داده نمی‌شود"}

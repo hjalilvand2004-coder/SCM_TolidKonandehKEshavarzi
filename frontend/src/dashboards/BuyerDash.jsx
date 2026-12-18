@@ -1,7 +1,7 @@
 /* داشبورد خریدار — فروشگاه، سفارش‌ها، رهگیری، حساب (سبد واقعی از API) */
 import { useState } from 'react'
 import { api } from '../api.js'
-import { useToast, Panel, Chip, Table, Loading, useViewData, fa, faMoney, Lineage } from '../components/ui.jsx'
+import { useToast, Panel, Chip, Table, Loading, useViewData, fa, faMoney, Lineage, Kpi } from '../components/ui.jsx'
 
 const ORD_TONE = { pending_payment: 'amb', processing: 'pink', shipping: 'sky', delivered: 'grn', return_requested: 'amb' }
 
@@ -29,23 +29,35 @@ function Shop() {
   const total = cart ? cart.items.reduce((s, i) => s + i.price_rial, 0) : 0
   return (
     <>
-      <div className="shopgrid">
-        {(prods?.products || []).map((p) => (
-          <div className={`prod glass ${p.batch_code === 'B-1405-017' ? 'gb' : ''}`} key={p.id}>
-            <div className="pemoji">{p.emoji}</div>
-            <h3>{p.name}</h3>
-            <div style={{ marginTop: 8 }}>
-              {p.batch_code && <Chip tone={p.grade === 'درجه یک' ? 'grn' : p.grade === 'ویژه' ? 'amb' : 'vio'}>بچ {p.batch_code}</Chip>}
+      <div className="prodhero">
+        <span className="htitle">🛍️ ویترین محصولات کشتیار۳۶۰</span>
+        <Chip tone="grn">رزرو واقعی از مرجع واحد موجودی</Chip>
+        <Chip tone="vio">مهلت رزرو از تنظیمات کانال فروشگاه</Chip>
+      </div>
+      <div className="prodgrid">
+        {(prods?.products || []).map((p) => {
+          const stockPct = Math.min(100, Math.round((p.stock_kg / 40) * 100))
+          return (
+            <div className="prodcard" key={p.id}>
+              <div className="pemoji">{p.emoji}</div>
+              <h4>{p.name}</h4>
+              <span className="grade">{p.grade || 'درجه یک'}</span>
+              <div className="price">{faMoney(p.price_rial)} <small>ریال / بسته</small></div>
+              <div className="stockbar"><i className={p.low_stock ? 'low' : ''} style={{ width: `${Math.max(stockPct, 6)}%` }} /></div>
+              <div className="meta">
+                <span className="batchchip">بچ {p.batch_code || '—'}</span>
+                <span>{p.low_stock ? '⚠️ موجودی کم' : `✅ ${fa(Number(p.stock_kg.toFixed(1)))} کیلو آزاد`}</span>
+              </div>
+              <button className="add" disabled={p.low_stock} onClick={() => add(p.id, p.name)}>
+                {p.low_stock ? 'موجودی کافی نیست' : '🛒 افزودن به سبد'}
+              </button>
             </div>
-            <div className="meta"><span className="price">{faMoney(p.price_rial)} ریال</span>
-              <span className="chip grn">{p.low_stock ? '۴ کیلو مانده' : 'موجود'}</span></div>
-            <button className="btn grad sm" style={{ marginTop: 12, width: '100%', justifyContent: 'center' }} onClick={() => add(p.id, p.name)}>🛒 افزودن به سبد</button>
-          </div>
-        ))}
+          )
+        })}
         {!prods && <Loading />}
       </div>
 
-      <Panel title="🧺 سبد خرید (رزرو ۴۸ ساعته واقعی)" sub={<Chip tone="pink">{cart ? `${fa(cart.items.length)} قلم • ${faMoney(total)} ریال` : '…'}</Chip>}>
+      <Panel title="🧺 سبد خرید" sub={<Chip tone="pink">{cart ? `${fa(cart.items.length)} قلم • ${faMoney(total)} ریال` : '…'}</Chip>}>
         {cart ? (
           <Table headers={['قلم', 'بچ', 'قیمت (ریال)', 'مهلت رزرو', '']}
             rows={cart.items.map((i) => (

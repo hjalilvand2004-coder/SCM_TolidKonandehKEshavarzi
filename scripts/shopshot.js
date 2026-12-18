@@ -1,0 +1,13 @@
+const { chromium } = require('playwright')
+;(async () => {
+  const b = await chromium.launch(); const p = await b.newPage({ viewport: { width: 1366, height: 900 } })
+  await p.goto('http://127.0.0.1:8000/', { waitUntil: 'networkidle' })
+  await p.getByRole('button', { name: /ورود/ }).first().click()
+  await p.getByText('خریدار', { exact: false }).first().click()
+  await p.getByRole('button', { name: /ورود به سامانه/ }).click()
+  await p.waitForSelector('.appshell', { timeout: 15000 })
+  await p.getByRole('button', { name: /فروشگاه/ }).first().click()
+  await p.waitForTimeout(1200)
+  await p.screenshot({ path: '/tmp/v31-10-shop-cards.png' })
+  await b.close()
+})().catch(e => { console.error(e.message); process.exit(1) })
