@@ -65,6 +65,7 @@ export function Header({ cats = [], q = '', setQ, onSearch, simple = false }) {
             </div>
           </form>
           <div className="b4-headacts">
+            <button className="b4-ibtn staff" onClick={() => navigate('/login')} aria-label="ورود کارکنان">🛡️<span className="v-hide">ورود کارکنان</span></button>
             <button className="b4-ibtn" onClick={() => navigate('/track')} aria-label="پیگیری سفارش">📦<span className="v-hide">پیگیری</span></button>
             <button className="b4-ibtn" onClick={() => navigate('/account')} aria-label="حساب کاربری">👤<span className="v-hide">حساب</span></button>
             <button className="b4-ibtn" onClick={() => navigate('/cart')} aria-label={`سبد خرید، ${fa(cc)} کالا`}>

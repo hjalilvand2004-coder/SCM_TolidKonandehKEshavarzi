@@ -35,11 +35,16 @@
 .b4-headacts { display: flex; align-items: center; gap: var(--sp-2); }
 .b4-ibtn { position: relative; display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 var(--sp-3); border: 1.5px solid var(--b-line); background: var(--b-card); color: var(--b-ink); border-radius: 10px; font-family: inherit; font-size: .88rem; font-weight: 700; cursor: pointer; }
 .b4-ibtn:hover { border-color: var(--b-action); color: var(--b-action); }
+/* دکمه ورود کارکنان — برجسته با رنگ اقدام */
+.b4-ibtn.staff { background: var(--b-action); border-color: var(--b-action); color: #fff; }
+.b4-ibtn.staff:hover { background: var(--b-action-h); border-color: var(--b-action-h); color: #fff; }
 .b4-ibtn .bn { position: absolute; top: -6px; left: -6px; background: var(--b-danger); color: #fff; font-size: .64rem; font-weight: 800; min-width: 18px; height: 18px; border-radius: 99px; display: grid; place-items: center; padding: 0 4px; }
 .b4-nav { display: flex; align-items: center; gap: var(--sp-1); overflow-x: auto; scrollbar-width: none; padding-bottom: var(--sp-2); }
 .b4-nav::-webkit-scrollbar { display: none; }
 .b4-navlink { white-space: nowrap; min-height: 38px; padding: 0 var(--sp-3); border: none; background: none; font-family: inherit; font-size: .85rem; color: var(--b-ink2); cursor: pointer; border-radius: 8px; font-weight: 600; }
 .b4-navlink:hover, .b4-navlink.on { background: var(--b-soft); color: var(--b-action); }
+/* برچسب دکمه‌های سربرگ در موبایل مخفی می‌شود — فقط آیکون با aria-label */
+@media (max-width: 767px) { .b4-ibtn .v-hide { display: none; } }
 
 /* ─── هیرو ─── */
 .b4-hero { background: linear-gradient(135deg, #134E4A 0%, #0F766E 55%, #14958a 100%); border-radius: var(--b-r-lg); color: #fff; padding: clamp(24px, 5vw, 48px); margin: var(--sp-4) 0; position: relative; overflow: hidden; }
@@ -89,16 +94,16 @@
 .b4-badge.ok { background: var(--b-ok-soft); color: var(--b-ok); }
 .b4-badge.off { background: var(--b-soft); color: var(--b-ink2); border: 1px solid var(--b-line); }
 
-/* ─── بخش‌های صفحه اصلی ─── */
+/* ─── بخش‌های صفحه اصلی — عنوان، زیرنویس و لینک یک مجموعه وسط‌چین (رفع ناترازی) ─── */
 .b4-sec { margin: var(--sp-5) 0; }
-.b4-sechead { display: flex; align-items: baseline; justify-content: space-between; margin-bottom: var(--sp-3); gap: var(--sp-3); flex-wrap: wrap; }
+.b4-sechead { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-1); margin-bottom: var(--sp-3); }
 .b4-sechead h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.45rem); font-weight: 800; color: var(--b-ink); }
 .b4-sechead .sub { font-size: .82rem; color: var(--b-ink2); }
-.b4-seeall { background: none; border: none; color: var(--b-action); font-family: inherit; font-weight: 700; font-size: .88rem; cursor: pointer; min-height: 44px; }
-.b4-cats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-3); }
-@media (min-width: 640px) { .b4-cats { grid-template-columns: repeat(3, 1fr); } }
-@media (min-width: 1024px) { .b4-cats { grid-template-columns: repeat(5, 1fr); } }
-.b4-cat { background: var(--b-card); border: 1px solid var(--b-line); border-radius: var(--b-r); padding: var(--sp-3); display: flex; align-items: center; gap: var(--sp-2); cursor: pointer; font-family: inherit; font-weight: 700; font-size: .9rem; color: var(--b-ink); transition: .15s; min-height: 44px; }
+.b4-seeall { background: var(--b-card); border: 1.5px solid var(--b-line); color: var(--b-action); font-family: inherit; font-weight: 700; font-size: .84rem; cursor: pointer; min-height: 40px; padding: 6px 20px; border-radius: 99px; margin-top: var(--sp-1); }
+.b4-seeall:hover { border-color: var(--b-action); background: var(--b-action-soft); }
+/* دسته‌ها — چیپ‌های هم‌عرض وسط‌چین؛ تعداد ستون تابع تعداد واقعی دسته‌ها */
+.b4-cats { display: flex; flex-wrap: wrap; justify-content: center; gap: var(--sp-3); }
+.b4-cat { background: var(--b-card); border: 1px solid var(--b-line); border-radius: var(--b-r); padding: var(--sp-2) var(--sp-4); display: flex; align-items: center; justify-content: center; gap: var(--sp-2); cursor: pointer; font-family: inherit; font-weight: 700; font-size: .9rem; color: var(--b-ink); transition: .15s; min-height: 48px; min-width: 160px; }
 .b4-cat:hover { border-color: var(--b-action); background: var(--b-action-soft); }
 .b4-services { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-3); }
 @media (min-width: 768px) { .b4-services { grid-template-columns: repeat(3, 1fr); } }

@@ -249,6 +249,30 @@ function totp(secret, step = 30, t = Math.floor(Date.now() / 1000)) {
   // هدف لمسی ۴۴px
   const btnH = await p5.evaluate(() => { const b = document.querySelector('.b4-searchbox button'); return b.getBoundingClientRect().height })
   ok(btnH >= 30 && (await p5.evaluate(() => document.querySelector('.b4-btn-primary') ? document.querySelector('.b4-btn-primary').getBoundingClientRect().height >= 44 : true)), `ارتفاع دکمه‌ها مطابق هدف لمسی (${Math.round(btnH)}px سرچ، ≥۴۴px اصلی)`)
+  // هم‌ترازی بخش‌ها: عنوان‌ها وسط‌چین و چیپ‌های دسته وسط (رفع ناترازی)
+  await p5.goto(BASE + '/', { waitUntil: 'networkidle' })
+  const align = await p5.evaluate(() => {
+    const sh = document.querySelector('.b4-sechead')
+    const cats = document.querySelector('.b4-cats')
+    return {
+      head: sh ? getComputedStyle(sh).alignItems : '', txt: sh ? getComputedStyle(sh).textAlign : '',
+      cats: cats ? getComputedStyle(cats).justifyContent : '',
+    }
+  })
+  ok(align.head === 'center' && align.txt === 'center', `عنوان و زیرنویس بخش‌ها وسط‌چین (${align.head}/${align.txt})`)
+  ok(align.cats === 'center', `چیپ‌های دسته وسط‌چین — بدون ستون خالی (${align.cats})`)
+  // دکمه ورود کارکنان → صفحه ورود با نقش‌ها
+  await p5.locator('.b4-ibtn.staff').click()
+  await p5.waitForTimeout(800)
+  ok(p5.url().includes('/login') && await p5.getByText('حسابدار', { exact: false }).first().isVisible(),
+    'دکمه «ورود کارکنان» → صفحه ورود نقش‌محور (حسابدار/مدیر/کارکنان/تولیدکننده…)')
+  // ورود واقعی با نقش حسابدار از همین صفحه
+  await p5.getByText('حسابدار', { exact: false }).first().click()
+  await p5.getByRole('button', { name: /ورود به سامانه/ }).click()
+  await p5.waitForSelector('.appshell', { timeout: 15000 })
+  ok(true, 'ورود با نقش حسابدار → سامانه پرسنل (AppShell)')
+  await p5.evaluate(() => { localStorage.removeItem('keshtyar_token'); localStorage.removeItem('token') })
+  await p5.goto(BASE + '/', { waitUntil: 'networkidle' })
   // صفحات اعتماد از فوتر
   for (const slug of ['faq', 'shipping', 'terms', 'privacy', 'about', 'contact']) {
     await p5.goto(BASE + `/pages/${slug}`, { waitUntil: 'networkidle' })
