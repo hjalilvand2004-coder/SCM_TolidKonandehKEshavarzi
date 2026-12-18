@@ -235,3 +235,11 @@ class OptionalFieldProbe(Base):
     form = Column(String(120), nullable=False)
     field = Column(String(80), default="")
     shown_pct = Column(Integer, default=0)
+
+
+class SystemSetting(Base):
+    """تنظیمات سراسری سامانه (کلید/مقدار) — پیش‌فرض تم برای همه کاربران (نسخه ۳٫۲)."""
+    __tablename__ = "syssettings"
+    key = Column(String(64), primary_key=True)
+    value = Column(String(240), default="")
+    updated_at = Column(String(24), default="")

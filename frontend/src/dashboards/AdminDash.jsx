@@ -1,4 +1,5 @@
-/* داشبورد مدیر سامانه — پنل، کاربران، یکپارچه‌سازی، لاگ */
+/* داشبورد مدیر سامانه — پنل، کاربران، یکپارچه‌سازی، لاگ، پیش‌فرض تم */
+import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { useToast, Kpi, Panel, Chip, Table, Loading, useViewData, fa } from '../components/ui.jsx'
 
@@ -28,6 +29,7 @@ function Home() {
           </div>
         ))}
       </div>
+      <ThemeCard />
       <div className="grid2b">
         <Panel title="صف خروجی پیام‌ها (Outbox)" sub={<Chip tone="grn">همه ارسال شد ✅</Chip>}>
           <Table headers={['پیام', 'مقصد', 'زمان', 'تلاش', 'وضعیت']}
@@ -46,6 +48,37 @@ function Home() {
         </Panel>
       </div>
     </>
+  )
+}
+
+function ThemeCard() {
+  const toast = useToast()
+  const [t, setT] = useState(null)
+  const [saving, setSaving] = useState(false)
+  useEffect(() => { api.get('/api/admin/settings/theme').then(setT).catch(() => {}) }, [])
+  if (!t) return null
+  const save = async () => {
+    setSaving(true)
+    try {
+      const r = await api.put('/api/admin/settings/theme', { mode: t.mode, palette: t.palette })
+      toast(r.message || 'ثبت شد', 'ok')
+    } catch (e) { toast(e.message || 'خطا در ثبت', 'warn') } finally { setSaving(false) }
+  }
+  return (
+    <Panel title="پیش‌فرض تم سامانه (شب/روز + طیف رنگی)" sub={<Chip tone="vio">نسخه ۳٫۲</Chip>}>
+      <div className="themecard">
+        <div className="trow">
+          <select value={t.mode} onChange={(e) => setT({ ...t, mode: e.target.value })} aria-label="حالت پیش‌فرض">
+            {Object.entries(t.modes || { dark: 'شب', light: 'روز' }).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <select value={t.palette} onChange={(e) => setT({ ...t, palette: e.target.value })} aria-label="طیف رنگی پیش‌فرض">
+            {Object.entries(t.palettes || {}).map(([k, v]) => <option key={k} value={k}>{v}</option>)}
+          </select>
+          <button className="okbtn" disabled={saving} onClick={save}>💾 ذخیره پیش‌فرض برای همه</button>
+        </div>
+        <div className="hint">این پیش‌فرض برای کاربرانی اعمال می‌شود که هنوز تم شخصی انتخاب نکرده‌اند؛ انتخاب شخصی هر کاربر از نوار بالا بر آن مقدم است. کنتراست متن و پس‌زمینه در هر ۶ طیف × ۲ حالت با استاندارد WCAG (حداقل ۴٫۵:۱ برای متن) به‌صورت خودکار تأیید می‌شود.</div>
+      </div>
+    </Panel>
   )
 }
 

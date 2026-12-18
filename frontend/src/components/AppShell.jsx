@@ -1,7 +1,8 @@
-/* پوسته اپ: سایدبار نقش‌محور + نوار بالا + داشبورد نقش + ویجت فرمان + تم Aurora شب/روز */
-import { useEffect, useState } from 'react'
+/* پوسته اپ: سایدبار نقش‌محور + نوار بالا + داشبورد نقش + ویجت فرمان + تم Aurora با ۶ طیف رنگی شب/روز */
+import { useEffect, useRef, useState } from 'react'
 import { useAuth, ROLES } from '../auth.jsx'
 import { useToast } from './ui.jsx'
+import { api } from '../api.js'
 import AdminDash from '../dashboards/AdminDash.jsx'
 import ProducerDash from '../dashboards/ProducerDash.jsx'
 import SupervisorDash from '../dashboards/SupervisorDash.jsx'
@@ -23,8 +24,22 @@ const MENUS = {
   buyer:      { views: BuyerDash,      items: [['desk', 'میز کار من', '🧭'], ['shop', 'فروشگاه', '🛒'], ['orders', 'سفارش‌های من', '📦'], ['track', 'رهگیری محصول', '🔎'], ['account', 'حساب من', '👤']] },
 }
 
+/* طیف‌های رنگی نسخه ۳٫۲ — کلیدها با backend config و styles.css هماهنگ؛ پیش‌نمایش گرادیان برای انتخاب */
+const PALETTES = [
+  ['aurora', 'شفق قطبی', 'linear-gradient(135deg,#a78bfa,#f472b6)'],
+  ['ocean', 'اقیانوس', 'linear-gradient(135deg,#4fc3f7,#818cf8)'],
+  ['emerald', 'زمرد', 'linear-gradient(135deg,#4ade80,#a3e635)'],
+  ['sunset', 'غروب', 'linear-gradient(135deg,#fb923c,#fbbf24)'],
+  ['rose', 'رزگلد', 'linear-gradient(135deg,#f472b6,#fb7185)'],
+  ['mono', 'فولادی', 'linear-gradient(135deg,#9fb6cf,#c3d2e3)'],
+]
+
 function getTheme() {
   try { return localStorage.getItem('theme') === 'light' ? 'light' : 'dark' } catch { return 'dark' }
+}
+
+function getPalette() {
+  try { return localStorage.getItem('palette') || 'aurora' } catch { return 'aurora' }
 }
 
 export default function AppShell() {
@@ -35,12 +50,45 @@ export default function AppShell() {
   const menu = MENUS[role] || MENUS.buyer
   const [view, setView] = useState(menu.items[0][0])
   const [theme, setTheme] = useState(getTheme())
+  const [palette, setPalette] = useState(getPalette())
+  const [pickerOpen, setPickerOpen] = useState(false)
+  const pickRef = useRef(null)
 
   useEffect(() => { document.body.dataset.role = role }, [role])
   useEffect(() => {
     document.documentElement.classList.toggle('light-theme', theme === 'light')
     try { localStorage.setItem('theme', theme === 'light' ? 'light' : 'dark') } catch { /* حالت خصوصی */ }
   }, [theme])
+  useEffect(() => {
+    document.documentElement.dataset.palette = palette
+    try { localStorage.setItem('palette', palette) } catch { /* حالت خصوصی */ }
+  }, [palette])
+
+  // کاربری که تم شخصی انتخاب نکرده، پیش‌فرض تعیین‌شده مدیر را می‌بیند
+  useEffect(() => {
+    let chosen = false
+    try { chosen = !!localStorage.getItem('keshtyar_theme_chosen') } catch { /* حالت خصوصی */ }
+    if (chosen) return
+    api.get('/api/meta/theme').then((d) => {
+      if (d.mode === 'light' || d.mode === 'dark') setTheme(d.mode)
+      if (d.palette && PALETTES.some(([k]) => k === d.palette)) setPalette(d.palette)
+    }).catch(() => { /* بدون سرور — پیش‌فرض محلی */ })
+  }, [])
+
+  // بستن پنل انتخاب تم با کلیک بیرون آن
+  useEffect(() => {
+    if (!pickerOpen) return
+    const close = (e) => { if (pickRef.current && !pickRef.current.contains(e.target)) setPickerOpen(false) }
+    document.addEventListener('click', close)
+    return () => document.removeEventListener('click', close)
+  }, [pickerOpen])
+
+  const pick = (fn) => (v) => {
+    fn(v)
+    try { localStorage.setItem('keshtyar_theme_chosen', '1') } catch { /* حالت خصوصی */ }
+  }
+
+  const cur = PALETTES.find(([k]) => k === palette) || PALETTES[0]
 
   return (
     <div className="appshell">
@@ -66,9 +114,29 @@ export default function AppShell() {
           <div className="tbdate glass">🗓️ <span>چهارشنبه ۲۵ آذر ۱۴۰۵</span></div>
           <div className="spacer" />
           <div className="searchbox glass"><span className="em">🔍</span><input placeholder="جستجوی قطعه، بچ، سفارش یا کارگر…" /></div>
-          <button className="theme-toggle" title="تم شب/روز" onClick={() => setTheme(theme === 'light' ? 'dark' : 'light')}>
-            {theme === 'light' ? '☀️ روز' : '🌙 شب'}
-          </button>
+          <div className="themewrap" ref={pickRef}>
+            <button className="theme-toggle" title="تم و طیف رنگی" onClick={() => setPickerOpen(o => !o)}>
+              {theme === 'light' ? '☀️ روز' : '🌙 شب'}
+              <span style={{ width: 11, height: 11, borderRadius: '50%', display: 'inline-block', background: cur[2], boxShadow: '0 0 0 2px rgba(255,255,255,.3)' }} />
+            </button>
+            <div className={`themepop ${pickerOpen ? 'open' : ''}`}>
+              <h5>حالت نمایش</h5>
+              <div className="segmode">
+                <button className={theme === 'dark' ? 'on' : ''} onClick={() => pick(setTheme)('dark')}>🌙 شب</button>
+                <button className={theme === 'light' ? 'on' : ''} onClick={() => pick(setTheme)('light')}>☀️ روز</button>
+              </div>
+              <h5>طیف رنگی</h5>
+              <div className="palgrid">
+                {PALETTES.map(([k, name, grad]) => (
+                  <button key={k} className={palette === k ? 'on' : ''} onClick={() => pick(setPalette)(k)} title={name}>
+                    <span className="sw" style={{ background: grad }} />
+                    <span className="pn">{name}</span>
+                    {palette === k && <span className="tick">✓</span>}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
           <button className="bell glass" onClick={() => toast('۲ اعلان جدید: هشدار کمبود کود، سفارش بازار خرد', 'info')}>🔔<i className="bdot" /></button>
           {role === 'buyer' && <button className="cartbtn glass" onClick={() => setView('shop')}>🛒<span className="cartn">{view === 'shop' ? '' : ''}</span></button>}
         </div>

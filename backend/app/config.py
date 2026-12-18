@@ -15,4 +15,16 @@ FRONTEND_DIST = os.getenv("FRONTEND_DIST", "frontend/dist")
 CORS_ORIGINS = os.getenv("CORS_ORIGINS", "*").split(",")
 
 APP_NAME = "کشتیار۳۶۰ — سامانه مدیریت زنجیره تأمین کشاورزی"
-APP_VERSION = "3.1.0"
+APP_VERSION = "3.2.0"
+
+
+# طیف‌های رنگی مجاز تم (نسخه ۳٫۲) — کلیدها با frontend/src/styles.css هماهنگ است
+THEME_PALETTES = {
+    "aurora": "شفق قطبی",
+    "ocean": "اقیانوس",
+    "emerald": "زمرد",
+    "sunset": "غروب",
+    "rose": "رزگلد",
+    "mono": "فولادی",
+}
+THEME_MODES = {"dark": "شب", "light": "روز"}

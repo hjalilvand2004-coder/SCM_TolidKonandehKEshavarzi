@@ -9,6 +9,7 @@ from starlette.responses import FileResponse
 
 from .config import APP_NAME, APP_VERSION, CORS_ORIGINS, FRONTEND_DIST
 from .database import Base, SessionLocal, engine
+from .models import SystemSetting
 from .routers import (accountant, admin, analytics, assistant, auth, buyer,
                       channels, commands, finance, integration_events,
                       inventory, ops, payroll, producer, supervisor,
@@ -27,6 +28,18 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+
+@app.get("/api/meta/theme", tags=["meta"])
+def public_theme_default():
+    """پیش‌فرض تم برای صفحه ورود و کاربرانِ بدون انتخاب شخصی — عمومی، بدون احراز هویت."""
+    db = SessionLocal()
+    try:
+        rows = {r.key: r.value for r in db.query(SystemSetting).all()}
+    finally:
+        db.close()
+    return {"mode": rows.get("theme_mode") or "dark",
+            "palette": rows.get("theme_palette") or "aurora"}
+
 
 for r in (auth, admin, producer, supervisor, worker, accountant, buyer,
           ops, inventory, finance, payroll, channels, workdesk, assistant,

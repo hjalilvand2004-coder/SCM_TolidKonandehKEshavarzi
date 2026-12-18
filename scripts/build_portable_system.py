@@ -103,6 +103,12 @@ def main():
     dist = os.path.join(ROOT, "frontend", "dist")
     web = os.path.join(OUT, "web")
     shutil.copytree(dist, web)
+    docs_out = os.path.join(OUT, "docs")
+    os.makedirs(docs_out, exist_ok=True)
+    doc_src = os.path.join(ROOT, "docs", "سند جامع کارکردها و قابلیت‌ها - کشتیار۳۶۰.pdf")
+    if os.path.exists(doc_src):
+        shutil.copy2(doc_src, os.path.join(docs_out, "سند جامع کارکردها و قابلیت‌ها - کشتیار۳۶۰.pdf"))
+        print("  ✓ سند جامع PDF داخل بسته (docs/) کپی شد")
     print("  ✓ app/ (بک‌اند FastAPI) و web/ (فرانت بیلدشده) کپی شد")
 
     # ۴) فایل اجرای ویندوز (CRLF + ASCII امن)

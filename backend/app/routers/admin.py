@@ -9,8 +9,9 @@ from sqlalchemy.orm import Session
 
 from ..database import get_db
 from ..deps import require_role
+from ..config import APP_VERSION, THEME_MODES, THEME_PALETTES
 from ..models import (IntegrationOutbox, IntegrationService,
-                      OptionalFieldProbe, SystemLog, User)
+                      OptionalFieldProbe, SystemLog, SystemSetting, User)
 from ..security import hash_password
 
 router = APIRouter(prefix="/api/admin", tags=["admin"], dependencies=[Depends(require_role("admin"))])
@@ -96,3 +97,47 @@ def test_integration(sid: int, db: Session = Depends(get_db), user: User = Depen
 def logs(db: Session = Depends(get_db)):
     rows = db.query(SystemLog).order_by(SystemLog.id.desc()).limit(30).all()
     return {"logs": [{"ts": l.ts, "username": l.username, "event": l.event, "ref": l.ref, "status": l.status} for l in rows]}
+
+
+class ThemeDefault(BaseModel):
+    mode: str = "dark"
+    palette: str = "aurora"
+
+
+def _get_setting(db: Session, key: str, default: str) -> str:
+    row = db.get(SystemSetting, key)
+    return row.value if row and row.value else default
+
+
+def _set_setting(db: Session, key: str, value: str, username: str):
+    row = db.get(SystemSetting, key)
+    ts = datetime.now().strftime("%Y-%m-%d %H:%M")
+    if row:
+        row.value, row.updated_at = value, ts
+    else:
+        db.add(SystemSetting(key=key, value=value, updated_at=ts))
+    db.add(SystemLog(ts=ts, username=username,
+                     event=f"تنظیم پیش‌فرض تم: {key}={value}", ref="settings", status="موفق"))
+
+
+@router.get("/settings/theme")
+def get_theme_default(db: Session = Depends(get_db)):
+    """پیش‌فرض تم سامانه — همان چیزی که کاربران بدون انتخاب شخصی می‌بینند."""
+    return {"mode": _get_setting(db, "theme_mode", "dark"),
+            "palette": _get_setting(db, "theme_palette", "aurora"),
+            "modes": THEME_MODES, "palettes": THEME_PALETTES, "version": APP_VERSION}
+
+
+@router.put("/settings/theme")
+def set_theme_default(body: ThemeDefault, db: Session = Depends(get_db),
+                      user: User = Depends(require_role("admin"))):
+    """مدیر طیف رنگی و حالت پیش‌فرض سامانه را برای همه تعیین می‌کند."""
+    if body.mode not in THEME_MODES:
+        raise HTTPException(status_code=422, detail=f"حالت نامعتبر — مجاز: {list(THEME_MODES)}")
+    if body.palette not in THEME_PALETTES:
+        raise HTTPException(status_code=422, detail=f"پالت نامعتبر — مجاز: {list(THEME_PALETTES)}")
+    _set_setting(db, "theme_mode", body.mode, user.username)
+    _set_setting(db, "theme_palette", body.palette, user.username)
+    db.commit()
+    return {"ok": True, "mode": body.mode, "palette": body.palette,
+            "message": f"پیش‌فرض تم سامانه روی «{THEME_MODES[body.mode]} / {THEME_PALETTES[body.palette]}» ثبت شد"}
