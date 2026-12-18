@@ -34,9 +34,10 @@ function Root() {
     )
   }
 
-  if (path === '/shop') return <Shop />
-  if (path === '/login' && !user) return <Login onBack={() => navigate('/')} />
-  if (user) return user.role === 'buyer' ? <Shop /> : <AppShell />
+  if (path.startsWith('/shop')) return <Shop />
+  /* ویترین و فروشگاه عمومی‌اند؛ بک‌آفیس پرسنل در /app — صفحه ورود در /login */
+  if (path === '/login') return user ? <AppShell /> : <Login onBack={() => navigate('/')} />
+  if (path === '/app' || (path !== '/' && user)) return user ? <AppShell /> : <Login onBack={() => navigate('/')} />
   return <Storefront />
 }
 

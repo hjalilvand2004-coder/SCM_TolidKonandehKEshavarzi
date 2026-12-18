@@ -154,8 +154,11 @@ def set_shop_content(body: ShopContentIn, db: Session = Depends(get_db),
     """بارگذاری محتوای وب‌سایت عمومی: بنرها، معرفی شرکت، آمار و تماس."""
     from ..routers.shop import DEFAULT_CONTENT
     c = body.content
-    if not isinstance(c.get("banners"), list) or len(c["banners"]) != 3:
-        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "سه بنر لازم است")
+    if not isinstance(c.get("banners"), list) or not (1 <= len(c["banners"]) <= 6):
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "بین ۱ تا ۶ بنر لازم است")
+    for a in c.get("amazing", []):
+        if not isinstance(a.get("id"), int) or not isinstance(a.get("pct"), int) or not (0 <= a["pct"] <= 90):
+            raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "پیشنهاد شگفت‌انگیز باید شناسه محصول و درصد ۰ تا ۹۰ داشته باشد")
     row = db.get(SystemSetting, "shop_content")
     ts = datetime.now().strftime("%Y-%m-%d %H:%M")
     val = json.dumps(c, ensure_ascii=False)

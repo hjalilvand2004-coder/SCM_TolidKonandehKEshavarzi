@@ -1,179 +1,223 @@
-/* ویترین عمومی — وب‌سایت مشتری‌محور مثل فروشگاه‌های دیجیتال؛ مسیر اصلی به فروشگاه، معرفی شرکت با محتوای مدیر */
+/* صفحه اصلی فروشگاه — بازسازی دقیق ساختار دیجی‌کالا: تیکر، هدر، ناوبری، هیرو کمپین، سرویس‌ها،
+   شگفت‌انگیز با تایمر، بنرها، کاروسل‌های دسته، دایره‌ها، معرفی شرکت، فوتر، پشتیبانی شناور */
 import { useEffect, useState } from 'react'
 import { navigate } from '../router.js'
 import { api } from '../api.js'
+import { useToast } from '../components/ui.jsx'
 import { addToCart, cartCount, toman } from '../shopcart.js'
+import { DkCard, DkLogo, fa, useCountdown, CATG, GEMOJI } from '../dkui.jsx'
 
 export default function Storefront() {
-  const CATG = { انار: '#fde3e3', انگور: '#efe3fa', زعفران: '#fff2d9', خرما: '#f9e7d2', کشمش: '#e9e2f7', آبمیوه: '#fdeaea', خشکبار: '#f5ead9', سایر: '#eef1f4' }
+  const toast = useToast()
   const [content, setContent] = useState(null)
   const [prods, setProds] = useState([])
   const [q, setQ] = useState('')
   const [cc, setCc] = useState(cartCount())
+  const [chat, setChat] = useState(false)
+  const timer = useCountdown()
 
   useEffect(() => {
     api.get('/api/shop/content').then(setContent).catch(() => setContent(null))
-    api.get('/api/shop/products').then((d) => setProds(d.products.slice(0, 8))).catch(() => {})
+    api.get('/api/shop/products').then((d) => setProds(d.products)).catch(() => {})
     const on = () => setCc(cartCount())
     window.addEventListener('cartchange', on)
     return () => window.removeEventListener('cartchange', on)
   }, [])
 
-  const goShop = (params = '') => navigate('/shop' + params)
-  const search = (e) => { e.preventDefault(); goShop(q ? `?q=${encodeURIComponent(q)}` : '') }
-  const quickAdd = (p) => { addToCart(p.id); goShop('?add=' + p.id) }
-
   if (!content) return null
   const cats = [...new Set(prods.map((p) => p.category))]
-  const banners = content.banners || []
+  const amazing = (content.amazing || [])
+    .map((a) => ({ ...prods.find((p) => p.id === a.id), pct: a.pct }))
+    .filter((p) => p.id)
+  const shop = (params = '') => navigate('/shop' + params)
+  const search = (e) => { e.preventDefault(); shop(q ? `?q=${encodeURIComponent(q)}` : '') }
+  const quickAdd = (p) => { addToCart(p.id); toast(`«${p.name}» به سبد اضافه شد`, 'ok') }
 
   return (
     <div className="sf-root">
-      <header className="sf-head">
-        <div className="sf-wrap sf-headin">
-          <a className="sf-logo" href="/" onClick={(e) => { e.preventDefault(); navigate('/') }}>
-            <span className="sf-lg">🌾</span>
-            <span><b>کشتیار۳۶۰</b><small>فروشگاه کشاورزی — مستقیم از باغ</small></span>
-          </a>
-          <form className="sf-search" onSubmit={search}>
-            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی محصول: انار، زعفران، آب‌انار…" />
-            <button aria-label="جستجو">🔍</button>
+      {/* ۱ — نوار کمپین بالای سایت */}
+      <div className="dk-ticker">{content.ticker}</div>
+
+      {/* ۲ — هدر سفید */}
+      <header className="dk-header">
+        <div className="sf-wrap dk-headin">
+          <DkLogo onClick={() => navigate('/')} />
+          <form className="dk-search" onSubmit={search}>
+            <input value={q} onChange={(e) => setQ(e.target.value)} placeholder="جستجوی محصولات…" />
+            <span className="mg">🔍</span>
           </form>
-          <div className="sf-acts">
-            <button className="sf-cartbtn" onClick={() => goShop()}>
-              <span className="sf-ic">🛒</span><span className="sf-lbl">سبد خرید</span>
-              {cc > 0 && <i className="sf-bn">{cc.toLocaleString('fa-IR')}</i>}
+          <div className="dk-headacts">
+            <button className="dk-bell" aria-label="اطلاع‌رسانی" onClick={() => toast('تخفیف‌های جدید را در «شگفت‌انگیز» دنبال کنید 🎉', 'ok')}>🔔</button>
+            <button className="dk-loginbtn" onClick={() => shop()}><span>👤</span> ورود | ثبت‌نام</button>
+            <button className="dk-cartbtn" aria-label="سبد خرید" onClick={() => navigate('/shop/cart')}>
+              🛒{cc > 0 && <i className="dk-bn">{fa(cc)}</i>}
             </button>
-            <button className="sf-shopbtn" onClick={() => goShop()}>ورود به فروشگاه ←</button>
-            <a className="sf-staff" href="/login" onClick={(e) => { e.preventDefault(); navigate('/login') }}>ورود پرسنل بک‌آفیس</a>
           </div>
+        </div>
+        {/* ۳ — ناوبری دسته‌ها */}
+        <div className="sf-wrap dk-nav">
+          <button className="dk-navcat" onClick={() => shop()}>☰ دسته‌بندی کالاها</button>
+          <button className="dk-navlink hot" onClick={() => document.getElementById('amazing')?.scrollIntoView({ behavior: 'smooth' })}>🔥 شگفت‌انگیزها</button>
+          <button className="dk-navlink" onClick={() => shop('?sort=cheap')}>🏆 پرفروش‌ترین‌ها</button>
+          {cats.slice(0, 4).map((c) => (
+            <button className="dk-navlink" key={c} onClick={() => shop(`?cat=${encodeURIComponent(c)}`)}>{GEMOJI[c]} {c}</button>
+          ))}
+          <button className="dk-navlink" onClick={() => document.getElementById('dk-about')?.scrollIntoView({ behavior: 'smooth' })}>🌾 درباره کشتیار</button>
+          <button className="dk-navlink" onClick={() => navigate('/login')}>🔐 ورود پرسنل</button>
+          <button className="dk-city">📍 ارسال به: {content.contact?.address?.split('،')[0] || 'زرین‌دشت'}</button>
         </div>
       </header>
 
-      <section className="sf-hero">
-        <div className="sf-wrap sf-heroin">
-          <div className="sf-herotxt">
-            <span className="sf-badge">✨ {content.hero_badge}</span>
-            <h1>{banners[0]?.title || 'انار و انگور تازه برداشت'}</h1>
-            <p>{banners[0]?.sub || 'امروز از باغ، فردا روی میز شما'}</p>
-            <div className="sf-heroc">
-              <button className="sf-cta" onClick={() => goShop()}>🛒 {banners[0]?.cta || 'خرید میوه تازه'}</button>
-              <button className="sf-cta ghost" onClick={() => goShop()}>مشاهده همه محصولات</button>
+      {/* ۴ — هیرو کمپین تمام‌عرض */}
+      <div className="sf-wrap">
+        <section className="dk-hero">
+          <div className="dk-glow" />
+          <div className="dk-heroin">
+            <div className="dk-herotxt">
+              <h2>{content.hero?.title}</h2>
+              <p>{content.hero?.sub}</p>
+              <p className="dk-sub2">✦ {content.hero?.sub2}</p>
+              <button className="dk-herobtn" onClick={() => shop()}>{content.hero?.cta || 'شروع خرید'} ←</button>
             </div>
-            <div className="sf-trust">
-              <span>✅ رهگیری بچ</span><span>🚚 ارسال سریع</span><span>🍇 برداشت روز</span><span>↩️ مرجوعی آسان</span>
+            <div className="dk-heroart">
+              {[['🍎', '10%', '55%'], ['🍇', '22%', '30%'], ['🧺', '45%', '60%'], ['🌸', '58%', '25%'], ['🧃', '30%', '12%'], ['🌴', '62%', '48%']].map(([em, top, right], i) => (
+                <div className="dk-hcube" key={i} style={{ top, right, animationDelay: `${i * .5}s` }}>{em}</div>
+              ))}
             </div>
           </div>
-          <div className="sf-heroart">
-            {['🍎', '🍇', '🍉', '🥬', '🧺', '🍓'].map((em, i) => (
-              <div className={`sf-tile t${i + 1}`} key={i}>{em}</div>
-            ))}
-            <div className="sf-pricetag">از <b>۸۹٬۰۰۰</b> تومان</div>
-          </div>
-        </div>
-      </section>
+        </section>
+      </div>
 
-      <div className="sf-wrap sf-banners">
-        {banners.slice(1).map((b, i) => (
-          <button className={`sf-banner b${i + 1}`} key={i} onClick={() => goShop()}>
-            <span className="sf-bt">{b.title}</span>
-            <span className="sf-bs">{b.sub}</span>
-            <span className="sf-bc">{b.cta} ←</span>
+      {/* ۵ — سرویس‌های دایره‌ای */}
+      <div className="sf-wrap dk-services">
+        {(content.services || []).map(([em, label], i) => (
+          <button className="dk-serv" key={label} onClick={() => shop()}>
+            <span className="dk-servic" style={{ background: ['#ffe9e2', '#e2f3ff', '#fff6d9', '#e6f7ec', '#f1e8ff', '#e0f7f9', '#ffeef0', '#f3f0e4'][i % 8] }}>{em}</span>
+            <span>{label}</span>
           </button>
         ))}
       </div>
 
-      {cats.length > 0 && (
-        <div className="sf-wrap sf-cats">
-          {cats.map((c) => (
-            <button className="sf-cat" key={c} onClick={() => goShop(`?cat=${encodeURIComponent(c)}`)}>
-              {{ انار: '🍎', انگور: '🍇', زعفران: '🌸', خرما: '🌴', کشمش: '🫐', آبمیوه: '🧃', خشکبار: '🥜', سایر: '🧺' }[c] || '🧺'} {c}
-            </button>
-          ))}
+      {/* ۶ — شگفت‌انگیز با تایمر */}
+      {amazing.length > 0 && (
+        <div className="sf-wrap" id="amazing">
+          <section className="dk-amazing">
+            <div className="dk-ampanel" onClick={() => shop()}>
+              <span className="dk-ampct">٪</span>
+              <span className="dk-amttl">شگفت‌انگیز</span>
+              <span className="dk-amtimer">{timer}</span>
+              <span className="dk-amall">مشاهده همه ‹</span>
+            </div>
+            <div className="dk-amscroll">
+              {amazing.map((p) => (
+                <div className="dk-amcard" key={p.id} onClick={() => navigate(`/shop/product/${p.id}`)}>
+                  <span className="dk-badge">{fa(p.pct)}٪</span>
+                  <div className="dk-amtile" style={{ background: CATG[p.category] || CATG['سایر'] }}>{p.emoji}</div>
+                  <h4>{p.name}</h4>
+                  <div className="dk-amprices">
+                    <div className="dk-old">{toman(p.price_rial)}</div>
+                    <div className="dk-new">{toman(p.final_rial)}</div>
+                  </div>
+                </div>
+              ))}
+            </div>
+          </section>
         </div>
       )}
 
-      <section className="sf-wrap sf-sec">
-        <div className="sf-sechead">
-          <h2>🔥 پرفروش‌های این هفته</h2>
-          <button className="sf-more" onClick={() => goShop()}>مشاهده همه محصولات ←</button>
-        </div>
-        <div className="sf-grid">
-          {prods.map((p) => (
-            <div className="sf-card" key={p.id}>
-              <div className="sf-img" style={{ background: CATG[p.category] || CATG['سایر'] }}>
-                <span className="sf-em">{p.emoji}</span>
-                {p.low_stock && <span className="sf-lblw">آخرین موجودی</span>}
-              </div>
-              <div className="sf-cbody">
-                <h3>{p.name}</h3>
-                <div className="sf-cmeta"><span className="sf-grade">درجه {p.grade}</span>{p.batch_code && <code>{p.batch_code}</code>}</div>
-                <div className="sf-crow">
-                  <b>{toman(p.price_rial)}</b>
-                  <button className="sf-add" onClick={() => quickAdd(p)} disabled={p.stock_kg <= 0}>
-                    {p.stock_kg <= 0 ? 'ناموجود' : '+ سبد'}
-                  </button>
-                </div>
-              </div>
-            </div>
-          ))}
-        </div>
-      </section>
+      {/* ۷ — چهار بنر کمپین */}
+      <div className="sf-wrap dk-banners">
+        {(content.banners || []).map((b, i) => (
+          <button className="dk-banner" key={i} onClick={() => shop()}>
+            <b>{b.title}</b><span>{b.sub}</span><span className="dk-bcta">{b.cta} ‹</span>
+          </button>
+        ))}
+      </div>
 
-      <section className="sf-wrap sf-about" id="about">
-        <div className="sf-sechead"><h2>🌾 {content.about_title}</h2></div>
-        <p className="sf-aboutp">{content.about_body}</p>
-        <div className="sf-stats">
-          {(content.stats || []).map(([v, l]) => (
-            <div className="sf-stat" key={l}><b>{v}</b><span>{l}</span></div>
-          ))}
+      {/* ۸ — کاروسل‌های محصول به تفکیک دسته */}
+      {cats.map((c) => (
+        <div className="sf-wrap dk-section" key={c}>
+          <div className="dk-sechead">
+            <div>
+              <h3>{GEMOJI[c]} {c}</h3>
+              <span className="dk-sub">بر اساس موجودی امروز باغ</span>
+            </div>
+            <button className="dk-seeall" onClick={() => shop(`?cat=${encodeURIComponent(c)}`)}>مشاهده همه ‹</button>
+          </div>
+          <div className="dk-row">
+            {prods.filter((p) => p.category === c).map((p) => (
+              <DkCard key={p.id} p={p} onOpen={(x) => navigate(`/shop/product/${x.id}`)} onAdd={quickAdd} />
+            ))}
+          </div>
         </div>
-        <div className="sf-why">
+      ))}
+
+      {/* ۹ — دایره دسته‌ها */}
+      <div className="sf-wrap dk-circles">
+        {cats.map((c) => (
+          <button className="dk-circle" key={c} onClick={() => shop(`?cat=${encodeURIComponent(c)}`)}>
+            <span className="dk-circleic" style={{ background: CATG[c] || CATG['سایر'] }}>{GEMOJI[c]}</span>
+            <span>{c}</span>
+          </button>
+        ))}
+      </div>
+
+      {/* ۱۰ — معرفی شرکت */}
+      <div className="sf-wrap dk-about" id="dk-about">
+        <h3 style={{ margin: '0 0 12px' }}>🌾 {content.about_title}</h3>
+        <p className="dk-aboutp">{content.about_body}</p>
+        <div className="dk-stats">
+          {(content.stats || []).map(([v, l]) => <div className="dk-stat" key={l}><b>{v}</b><span>{l}</span></div>)}
+        </div>
+        <div className="dk-why">
           {[['🌱', 'برداشت روزانه از قطعه‌های خودمان', 'هیچ میوه انباری یا وارداتی نمی‌فروشیم — هر سفارش از برداشت همان روز است.'],
             ['🔍', 'رهگیری با کد بچ', 'روی هر بسته کد بچ است؛ می‌توانید ببینید از کدام قطعه و چه روزی برداشت شده.'],
             ['📦', 'بسته‌بندی بهداشتی سورت‌شده', 'درجه‌بندی ماشینی و بسته‌بندی سالم — درجه محصول روی کارت درج می‌شود.'],
             ['🚚', 'ارسال سریع و مرجوعی آسان', 'تحویل سریع شهری؛ اگر راضی نبودید، درخواست مرجوعی از حساب شما دو کلیک است.']].map(([em, t, d]) => (
-            <div className="sf-whyi" key={t}><span className="sf-whyic">{em}</span><div><h4>{t}</h4><p>{d}</p></div></div>
+            <div className="dk-whyi" key={t}><span className="dk-whyic">{em}</span><div><h4>{t}</h4><p>{d}</p></div></div>
           ))}
         </div>
-      </section>
+      </div>
 
-      <section className="sf-wrap">
-        <div className="sf-ctaband">
-          <div><h2>امروز سفارش دهید — فردا از باغ تحویل بگیرید</h2><p>خرید آنلاین با رزرو ۴۸ ساعته، یا درخواست مشاوره بدون نیاز به حساب.</p></div>
-          <button className="sf-cta big" onClick={() => goShop()}>🛒 ورود به فروشگاه</button>
-        </div>
-      </section>
-
-      <footer className="sf-foot" id="contact">
-        <div className="sf-wrap sf-footin">
+      {/* ۱۱ — فوتر */}
+      <div className="sf-wrap dk-footer">
+        <div className="dk-footin">
           <div>
-            <h4>تماس با {content.about_title}</h4>
-            <ul>
-              <li>☎️ {content.contact?.phone}</li>
-              <li>📍 {content.contact?.address}</li>
-              <li>🕘 {content.contact?.hours}</li>
-              <li>📷 {content.contact?.instagram}</li>
-            </ul>
+            <h4>با کشتیارکالا</h4>
+            <ul><li><a href="/shop" onClick={(e) => { e.preventDefault(); shop() }}>فروشگاه آنلاین</a></li>
+              <li><a href="/shop" onClick={(e) => { e.preventDefault(); shop() }}>پیگیری سفارش</a></li>
+              <li><a href="/shop" onClick={(e) => { e.preventDefault(); shop() }}>فروش در کشتیارکالا</a></li></ul>
           </div>
           <div>
-            <h4>خرید</h4>
-            <ul>
-              <li><a href="/shop" onClick={(e) => { e.preventDefault(); goShop() }}>فروشگاه آنلاین</a></li>
-              <li><a href="/shop" onClick={(e) => { e.preventDefault(); goShop() }}>پیگیری سفارش</a></li>
-              <li><a href="/shop" onClick={(e) => { e.preventDefault(); goShop() }}>درخواست خرید بدون حساب</a></li>
-            </ul>
+            <h4>خدمات مشتریان</h4>
+            <ul><li>☎️ {content.contact?.phone}</li><li>🕘 {content.contact?.hours}</li><li>📷 {content.contact?.instagram}</li></ul>
           </div>
           <div>
-            <h4>پرسنل و بک‌آفیس</h4>
-            <ul>
-              <li><a href="/login" onClick={(e) => { e.preventDefault(); navigate('/login') }}>ورود پرسنل (مدیر، تولیدکننده، سرپرست، حسابدار، کارگر)</a></li>
-              <li><a href="/docs" onClick={(e) => e.preventDefault()}>مستندات API برای توسعه‌دهندگان</a></li>
-            </ul>
+            <h4>با کشتیار</h4>
+            <ul><li>📍 {content.contact?.address}</li>
+              <li><a href="/login" onClick={(e) => { e.preventDefault(); navigate('/login') }}>ورود پرسنل بک‌آفیس</a></li>
+              <li><a href="/docs" onClick={(e) => e.preventDefault()}>مستندات API</a></li></ul>
           </div>
         </div>
-        <div className="sf-wrap sf-copy">© ۱۴۰۵ کشتیار۳۶۰ — فروش مستقیم و بدون واسطه از باغ تا سفره</div>
-      </footer>
+        <div className="dk-trust">
+          <span>✅ رهگیری بچ</span><span>🚚 ارسال سریع</span><span>↩️ ۷ روز ضمانت مرجوعی</span><span>💳 پرداخت امن</span><span>🎧 پشتیبانی ۷ روز هفته</span>
+        </div>
+        <div className="dk-copy">استفاده از مطالب فروشگاه کشتیارکالا فقط برای مقاصد غیرتجاری و با ذکر منبع بلامانع است — © ۱۴۰۵</div>
+      </div>
+
+      {/* ۱۲ — پشتیبانی شناور */}
+      <div className="dk-chat">
+        {chat && (
+          <div className="dk-chatpop">
+            <h4>🎧 پشتیبانی کشتیارکالا</h4>
+            <p>☎️ {content.contact?.phone}</p>
+            <p>🕘 {content.contact?.hours}</p>
+            <p>برای سفارش بدون حساب، در صفحه محصول «سفارش بدون حساب» را انتخاب کنید — کارشناس فروش تماس می‌گیرد.</p>
+            <button className="dk-pghost" onClick={() => setChat(false)}>بستن</button>
+          </div>
+        )}
+        <button className="dk-chatbtn" onClick={() => setChat(!chat)} aria-label="پشتیبانی">🎧</button>
+      </div>
     </div>
   )
 }

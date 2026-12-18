@@ -27,7 +27,7 @@ export default function Login({ onBack }) {
     setBusy(true)
     try {
       const user = await login(u, p)
-      navigate('/')
+      navigate('/app')
       toast(`خوش آمدید، ${user.name} — نقش: ${ROLES[user.role]?.name ?? user.role}`, 'ok')
     } catch (err) {
       toast(err.message || 'ورود ناموفق بود', 'warn')
@@ -42,7 +42,7 @@ export default function Login({ onBack }) {
     setBusy(true)
     try {
       const user = await login('buyer', DEMO_PASSWORD)
-      navigate('/')
+      navigate('/app')
       toast(`${regName} عزیز — حساب نمایشی خریدار آماده شد (حساب دمو: علی احمدی)`, 'ok')
     } catch (err) {
       toast(err.message, 'warn')

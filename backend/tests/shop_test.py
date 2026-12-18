@@ -18,7 +18,7 @@ def login(u, p="Keshtyar@1405"):
 
 print("— فروشگاه عمومی (بدون توکن) —")
 r = requests.get(f"{BASE}/api/shop/content")
-check("محتوای سایت عمومی → ۲۰۰ با بنرها", r.status_code == 200 and len(r.json().get("banners", [])) == 3)
+check("محتوای سایت عمومی → ۲۰۰ با بنرها", r.status_code == 200 and len(r.json().get("banners", [])) == 4)
 r = requests.get(f"{BASE}/api/shop/products")
 prods = r.json().get("products", [])
 check("محصولات عمومی → ۲۰۰ و غیرخالی", r.status_code == 200 and len(prods) >= 4)

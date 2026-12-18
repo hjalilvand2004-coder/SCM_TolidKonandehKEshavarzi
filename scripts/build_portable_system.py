@@ -129,13 +129,13 @@ if "%SECRET_KEY%"=="" set "SECRET_KEY=change-me-in-production-9f2c1a"
 echo ==========================================================
 echo   Keshtyar360  -  Samaane Modiriat Zanjire Tamin Keshavarzi
 echo   ----------------------------------------------------------
-echo   Web App : http://127.0.0.1:8000
-echo   API Docs: http://127.0.0.1:8000/docs
+echo   Web App : http://127.0.0.1:8076
+echo   API Docs: http://127.0.0.1:8076/docs
 echo   Database: data\\keshtyar.db  (real SQLite, keep it!)
 echo   Close THIS window to stop the system.
 echo ==========================================================
-start "" cmd /c "timeout /t 3 /nobreak >nul & start http://127.0.0.1:8000"
-"%PY%" -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+start "" cmd /c "timeout /t 3 /nobreak >nul & start http://127.0.0.1:8076"
+"%PY%" -m uvicorn app.main:app --host 0.0.0.0 --port 8076
 pause
 """
     with open(os.path.join(OUT, "Start-Keshtyar360.bat"), "w", encoding="ascii", newline="\r\n") as f:
@@ -145,7 +145,7 @@ pause
 cd "$(dirname "$0")"
 export DATABASE_URL="sqlite:///./data/keshtyar.db"
 export FRONTEND_DIST="web"
-python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000
+python3 -m uvicorn app.main:app --host 0.0.0.0 --port 8076
 """
     with open(os.path.join(OUT, "run-linux.sh"), "w", encoding="utf-8", newline="\n") as f:
         f.write(lnx)
@@ -161,7 +161,7 @@ python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 
 اجرا در ویندوز:
 1) فایل Start-Keshtyar360.bat را دوبار کلیک کنید.
-2) مرورگر خودکار روی http://127.0.0.1:8000 باز می‌شود (اگر نشد، خودتان باز کنید).
+2) مرورگر خودکار روی http://127.0.0.1:8076 باز می‌شود (اگر نشد، خودتان باز کنید).
 3) ورود با حساب‌های نمایشی — رمز همه: Keshtyar@1405
    admin / producer / supervisor / worker / accountant / buyer
 4) برای خروج، همین پنجره سیاه را ببندید.
@@ -169,7 +169,7 @@ python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000
 نکته‌های مهم:
 • همه داده‌ها در data\\keshtyar.db می‌ماند — پشتیبان‌گیری = کپی همین فایل.
 • پورت پیش‌فرض ۸۰۰۰ است؛ اگر اشغال بود در bat عدد را عوض کنید.
-• مستندات تعاملی API: http://127.0.0.1:8000/docs
+• مستندات تعاملی API: http://127.0.0.1:8076/docs
 • نسخه ۳٫۰ طبق SRS ۰٫۴: دفتر کل دوطرفه، مرجع واحد موجودی، پرونده تولید،
   حقوق و پیمانکار جداشده، کانال‌های چندگانه، میز کار روزانه و دستیار مستند.
 • برای امنیت بیشتر، مقدار SECRET_KEY را در bat تغییر دهید.
