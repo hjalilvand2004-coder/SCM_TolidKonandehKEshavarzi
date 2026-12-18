@@ -19,12 +19,15 @@ ROLE_META = {
     "worker":     {"name": "کارگر", "icon": "👷", "c1": "#2dd4bf", "c2": "#0d9488", "username": "worker"},
     "accountant": {"name": "حسابدار", "icon": "🧾", "c1": "#fbbf24", "c2": "#d97706", "username": "accountant"},
     "buyer":      {"name": "خریدار", "icon": "🛍️", "c1": "#f472b6", "c2": "#db2777", "username": "buyer"},
+    "content":    {"name": "کارشناس محتوا", "icon": "✏️", "c1": "#f9a8d4", "c2": "#c026d3", "username": "content"},
+    "support":    {"name": "کارشناس پشتیبانی", "icon": "🎧", "c1": "#93c5fd", "c2": "#1d4ed8", "username": "support"},
 }
 
 
 class LoginIn(BaseModel):
     username: str
     password: str
+    totp_code: str = ""
 
 
 def _user_out(u: User) -> dict:
@@ -44,6 +47,15 @@ def login(body: LoginIn, db: Session = Depends(get_db)):
         raise HTTPException(status.HTTP_401_UNAUTHORIZED, "نام کاربری یا رمز عبور اشتباه است")
     if not u.active:
         raise HTTPException(status.HTTP_403_FORBIDDEN, "حساب شما غیرفعال است")
+    # ورود دومرحله‌ای مدیر — TOTP استاندارد (RFC-6238)؛ کلید در پنل «امنیت» قابل بازتولید است
+    if u.role == "admin" and getattr(u, "totp_secret", ""):
+        from ..seed_v4 import totp_verify
+        if not body.totp_code:
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED,
+                                detail={"message": "ورود دومرحله‌ای: کد ۶ رقمی اپلیکیشن احرازکننده لازم است", "requires_totp": True})
+        if not totp_verify(u.totp_secret, body.totp_code):
+            raise HTTPException(status.HTTP_401_UNAUTHORIZED,
+                                detail={"message": "کد دومرحله‌ای نامعتبر یا منقضی است", "requires_totp": True})
     u.last_login = datetime.utcnow()
     db.commit()
     return {"access_token": create_access_token(u.id, u.role, u.username), "token_type": "bearer", "user": _user_out(u), "role_meta": ROLE_META[u.role]}

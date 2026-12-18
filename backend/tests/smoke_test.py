@@ -2,6 +2,7 @@
 import os
 
 import httpx
+from _totp import login_payload
 
 BASE = os.getenv("API_BASE", "http://127.0.0.1:8000")
 DEMO_PASSWORD = "Keshtyar@1405"
@@ -19,7 +20,7 @@ def check(label, cond, extra=""):
 
 
 def login(username):
-    r = httpx.post(f"{BASE}/api/auth/login", json={"username": username, "password": DEMO_PASSWORD})
+    r = httpx.post(f"{BASE}/api/auth/login", json=login_payload(username, DEMO_PASSWORD))
     assert r.status_code == 200, r.text
     return r.json()["access_token"]
 
@@ -42,7 +43,7 @@ check("بدون توکن → 401", me_anon.status_code == 401)
 
 tokens = {}
 for u in ["admin", "producer", "supervisor", "worker", "accountant", "buyer"]:
-    r = httpx.post(f"{BASE}/api/auth/login", json={"username": u, "password": DEMO_PASSWORD})
+    r = httpx.post(f"{BASE}/api/auth/login", json=login_payload(u, DEMO_PASSWORD))
     check(f"لاگین {u} → 200 + نقش صحیح", r.status_code == 200 and r.json()["user"]["role"] == u)
     tokens[u] = login(u)
 

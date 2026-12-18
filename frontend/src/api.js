@@ -13,8 +13,10 @@ async function request(path, { method = 'GET', body } = {}) {
   let data = null
   try { data = await res.json() } catch { /* پاسخ خالی */ }
   if (!res.ok) {
-    const err = new Error(data?.detail || `خطای ${res.status}`)
+    const d = data?.detail
+    const err = new Error(typeof d === 'object' && d ? d.message : (d || `خطای ${res.status}`))
     err.status = res.status
+    if (typeof d === 'object' && d) err.detail = d
     throw err
   }
   return data
@@ -24,4 +26,5 @@ export const api = {
   get: (p) => request(p),
   post: (p, body) => request(p, { method: 'POST', body }),
   put: (p, body) => request(p, { method: 'PUT', body }),
+  del: (p) => request(p, { method: 'DELETE' }),
 }

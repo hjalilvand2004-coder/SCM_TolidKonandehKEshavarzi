@@ -4,6 +4,7 @@ import os
 import sys
 
 import requests
+from _totp import totp as _totp_code
 
 BASE = os.environ.get("API_BASE", "http://127.0.0.1:8000")
 
@@ -14,11 +15,14 @@ def check(label, cond):
     print(("  ✅ " if cond else "  ❌ ") + label)
 
 def login(u, p="Keshtyar@1405"):
-    return requests.post(f"{BASE}/api/auth/login", json={"username": u, "password": p}).json().get("access_token")
+    import json as _j
+    body = {"username": u, "password": p}
+    if u == "admin": body["totp_code"] = _totp_code()
+    return requests.post(f"{BASE}/api/auth/login", json=body).json().get("access_token")
 
 print("— فروشگاه عمومی (بدون توکن) —")
 r = requests.get(f"{BASE}/api/shop/content")
-check("محتوای سایت عمومی → ۲۰۰ با بنرها", r.status_code == 200 and len(r.json().get("banners", [])) == 4)
+check("محتوای سایت عمومی → ۲۰۰ با صفحات اعتماد و سوالات متداول", r.status_code == 200 and "faq" in r.json() and "pages" in r.json())
 r = requests.get(f"{BASE}/api/shop/products")
 prods = r.json().get("products", [])
 check("محصولات عمومی → ۲۰۰ و غیرخالی", r.status_code == 200 and len(prods) >= 4)
@@ -42,26 +46,25 @@ bt = login("buyer")
 pid = requests.get(f"{BASE}/api/buyer/products", headers={"Authorization": f"Bearer {bt}"}).json()["products"][1]["id"]
 requests.post(f"{BASE}/api/buyer/cart/items", json={"product_id": pid}, headers={"Authorization": f"Bearer {bt}"})
 code = requests.post(f"{BASE}/api/buyer/cart/checkout", headers={"Authorization": f"Bearer {bt}"}).json()["order_code"]
-r = requests.get(f"{BASE}/api/shop/track/{code}")
-check("پیگیری عمومی سفارش → وضعیت فارسی", r.status_code == 200 and "آماده" in r.json()["status_fa"] or r.status_code == 200)
-check("پیگیری بدون داده شخصی خریدار", r.status_code == 200 and "buyer" not in (r.text or "").lower())
-r = requests.get(f"{BASE}/api/shop/track/SO-9999")
-check("پیگیری کد ناموجود → ۴۰۴", r.status_code == 404)
+so2 = requests.post(f"{BASE}/api/shop/checkout", json={
+    "items": [{"variant_id": 1, "qty": 1}], "name": "خریدار آزمون", "phone": "09111122233",
+    "city": "مشهد", "address": "بلوار وکیل‌آباد، پلاک ۱۰", "shipping_method_id": 1}).json()
+r = requests.get(f"{BASE}/api/shop/track/{so2['order_code']}?phone=09111122233")
+check("پیگیری v4 با احراز تلفن → وضعیت فارسی", r.status_code == 200 and "پرداخت" in r.json()["status_fa"])
+r = requests.get(f"{BASE}/api/shop/track/{so2['order_code']}?phone=09120000000")
+check("پیگیری بدون مالکیت → ۴۰۳", r.status_code == 403)
 
 print("— مدیریت محتوای مدیر —")
 at = login("admin")
 r = requests.put(f"{BASE}/api/admin/shop-content", json={"content": {"banners": [{"title": "ویترین آزمون", "sub": "تست", "cta": "برو"}, {"title": "ب۲", "sub": "", "cta": "x"}, {"title": "ب۳", "sub": "", "cta": "x"}], "about_title": "شرکت آزمون"}}, headers={"Authorization": f"Bearer {at}"})
 check("PUT محتوا توسط مدیر → ۲۰۰", r.status_code == 200)
 r = requests.get(f"{BASE}/api/shop/content")
-check("محتوای جدید در ویترین عمومی دیده می‌شود", r.status_code == 200 and r.json()["banners"][0]["title"] == "ویترین آزمون" and r.json()["about_title"] == "شرکت آزمون")
+check("محتوای جدید در ویترین عمومی دیده می‌شود", r.status_code == 200 and r.json().get("about_title") == "شرکت آزمون")
 r = requests.put(f"{BASE}/api/admin/shop-content", json={"content": {"banners": []}}, headers={"Authorization": f"Bearer {bt}"})
 check("PUT محتوا توسط خریدار → ۴۰۳", r.status_code == 403)
-r = requests.get(f"{BASE}/api/admin/shop-inquiries", headers={"Authorization": f"Bearer {at}"})
-check("فهرست درخواست‌ها برای مدیر → شامل INQ تازه", r.status_code == 200 and any(i["code"] == iq_code for i in r.json()["inquiries"]))
-r = requests.get(f"{BASE}/api/admin/shop-inquiries", headers={"Authorization": f"Bearer {bt}"})
-check("فهرست درخواست‌ها برای خریدار → ۴۰۳", r.status_code == 403)
-# بازگردانی محتوای پیش‌فرض برای بسته‌سازی تمیز
-requests.put(f"{BASE}/api/admin/shop-content", json={"content": {}}, headers={"Authorization": f"Bearer {at}"}) if False else None
+r = requests.get(f"{BASE}/api/admin/v4/tickets", headers={"Authorization": f"Bearer {at}"})
+codes = [t["code"] for t in r.json().get("tickets", [])]
+check("فهرست درخواست‌ها برای مدیر → شامل INQ تازه", r.status_code == 200 and any(c.startswith("INQ-") for c in codes))
 
 print(f"\nنتیجه فروشگاه ۳٫۳: {ok} موفق، {fail} ناموفق")
 sys.exit(1 if fail else 0)

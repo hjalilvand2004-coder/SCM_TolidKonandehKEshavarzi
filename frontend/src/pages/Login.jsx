@@ -2,6 +2,7 @@
 import { useState } from 'react'
 import { useAuth, ROLES, DEMO_PASSWORD } from '../auth.jsx'
 import { useToast } from '../components/ui.jsx'
+import { navigate } from '../router.js'
 
 export default function Login({ onBack }) {
   const { login } = useAuth()
@@ -12,6 +13,8 @@ export default function Login({ onBack }) {
   const [password, setPassword] = useState('')
   const [busy, setBusy] = useState(false)
   const [regName, setRegName] = useState('')
+  const [totp, setTotp] = useState('')
+  const [totpNeeded, setTotpNeeded] = useState(false)
 
   const pickRole = (key) => {
     setRole(key)
@@ -26,11 +29,17 @@ export default function Login({ onBack }) {
     const p = password.trim() || DEMO_PASSWORD
     setBusy(true)
     try {
-      const user = await login(u, p)
+      const user = await login(u, p, totp.trim())
+      setTotpNeeded(false)
       navigate('/app')
       toast(`خوش آمدید، ${user.name} — نقش: ${ROLES[user.role]?.name ?? user.role}`, 'ok')
     } catch (err) {
-      toast(err.message || 'ورود ناموفق بود', 'warn')
+      if (err.detail && err.detail.requires_totp) {
+        setTotpNeeded(true)
+        toast('ورود دومرحله‌ای فعال است — کد ۶ رقمی اپلیکیشن احرازکننده را وارد کنید', 'info')
+      } else {
+        toast(err.message || 'ورود ناموفق بود', 'warn')
+      }
     } finally {
       setBusy(false)
     }
@@ -98,8 +107,14 @@ export default function Login({ onBack }) {
                 </label>
                 <a href="#" onClick={(e) => { e.preventDefault(); toast('بازیابی رمز در نسخه نمایشی غیرفعال است', 'info') }}>فراموشی رمز؟</a>
               </div>
+              {totpNeeded && (
+                <>
+                  <label>کد دومرحله‌ای (TOTP) — فقط برای مدیر سامانه</label>
+                  <input className="inp" value={totp} onChange={(e) => setTotp(e.target.value)} placeholder="۶ رقم" inputMode="numeric" maxLength={6} style={{ letterSpacing: 6, textAlign: 'center' }} />
+                </>
+              )}
               <button className="btn grad wide" disabled={busy}>
-                {busy ? <span className="loading" /> : 'ورود به سامانه'}
+                {busy ? <span className="loading" /> : totpNeeded ? 'تأیید کد و ورود' : 'ورود به سامانه'}
               </button>
               <p className="demohint">🔑 حساب‌های نمایشی: نام کاربری هر نقش + رمز <bdi dir="ltr">Keshtyar@1405</bdi></p>
             </form>

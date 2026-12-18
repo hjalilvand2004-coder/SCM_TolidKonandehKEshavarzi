@@ -10,6 +10,8 @@ export const ROLES = {
   worker:     { name: 'کارگر', icon: '👷', c1: '#2dd4bf', c2: '#0d9488', username: 'worker' },
   accountant: { name: 'حسابدار', icon: '🧾', c1: '#fbbf24', c2: '#d97706', username: 'accountant' },
   buyer:      { name: 'خریدار', icon: '🛍️', c1: '#f472b6', c2: '#db2777', username: 'buyer' },
+  content:    { name: 'کارشناس محتوا', icon: '✏️', c1: '#f9a8d4', c2: '#c026d3', username: 'content' },
+  support:    { name: 'کارشناس پشتیبانی', icon: '🎧', c1: '#93c5fd', c2: '#1d4ed8', username: 'support' },
 }
 
 export const DEMO_PASSWORD = 'Keshtyar@1405'
@@ -26,8 +28,8 @@ export function AuthProvider({ children }) {
       .finally(() => setBooting(false))
   }, [])
 
-  const login = useCallback(async (username, password) => {
-    const d = await api.post('/api/auth/login', { username, password })
+  const login = useCallback(async (username, password, totp_code = '') => {
+    const d = await api.post('/api/auth/login', { username, password, totp_code })
     setToken(d.access_token)
     setUser(d.user)
     return d.user

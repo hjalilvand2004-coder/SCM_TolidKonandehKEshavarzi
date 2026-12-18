@@ -10,12 +10,16 @@ from starlette.responses import FileResponse
 from .config import APP_NAME, APP_VERSION, CORS_ORIGINS, FRONTEND_DIST
 from .database import Base, SessionLocal, engine
 from .models import SystemSetting
-from .routers import (accountant, admin, analytics, assistant, auth, buyer,
+from .routers import (accountant, admin, admin_v4, analytics, assistant, auth, buyer,
                       channels, commands, finance, integration_events,
                       inventory, ops, payroll, producer, shop, supervisor,
                       workdesk, worker)
 from .seed import seed_if_empty
 from .seed_v3 import seed_v3_if_empty
+from .models_v4 import (Address, AuditLog, Coupon, ProductImage, ProductVariant,
+                        ShippingMethod, ShopEvent, StoreOrder, StoreOrderItem,
+                        SupportTicket)  # noqa: F401 — ثبت جداول v4
+from .seed_v4 import seed_v4_if_empty, _ensure_columns_v4
 
 app = FastAPI(title=APP_NAME, version=APP_VERSION,
               description="سامانه مدیریت زنجیره تأمین کشاورزی — نسخه عملیاتی ۳٫۰: دفتر کل دوطرفه، "
@@ -41,7 +45,7 @@ def public_theme_default():
             "palette": rows.get("theme_palette") or "aurora"}
 
 
-for r in (auth, admin, producer, supervisor, worker, accountant, buyer, shop,
+for r in (auth, admin, admin_v4, producer, supervisor, worker, accountant, buyer, shop,
           ops, inventory, finance, payroll, channels, workdesk, assistant,
           integration_events, analytics, commands):
     app.include_router(r.router)
@@ -74,10 +78,12 @@ def _ensure_columns():
 def on_startup():
     Base.metadata.create_all(bind=engine)
     _ensure_columns()
+    _ensure_columns_v4()  # ستون‌های v4 پیش از هر seed
     db = SessionLocal()
     try:
         s1 = seed_if_empty(db)
         s2 = seed_v3_if_empty(db)
+        s3 = seed_v4_if_empty(db)
         print(f"✅ بانک اطلاعاتی آماده شد — seed نمایشی: {'انجام شد' if s1 else 'موجود بود'} | "
               f"داده عملیاتی v3: {'انجام شد' if s2 else 'موجود بود'}")
     finally:

@@ -1,5 +1,5 @@
 """خریدار — فروشگاه، سبد (مرجع واحد رزرو)، سفارش‌ها، رهگیری بچ، حساب."""
-from fastapi import APIRouter, Depends, HTTPException, status
+from fastapi import APIRouter, Depends, HTTPException, Response, status
 from pydantic import BaseModel
 from sqlalchemy.orm import Session
 
@@ -8,6 +8,7 @@ from ..deps import require_role
 from ..models import (Batch, Order, OrderItem, Product, Reservation,
                       SortRecord, SystemLog, User)
 from ..models_v3 import InventoryState
+from ..models_v4 import Address
 from ..services_v3 import channel_of, move_inventory, sync_product_stock
 
 router = APIRouter(prefix="/api/buyer", tags=["buyer"], dependencies=[Depends(require_role("buyer", "admin"))])
@@ -182,3 +183,43 @@ def trace(batch_code: str, db: Session = Depends(get_db)):
         ],
         "chips": [f"محصول: {b.product}", "انطباق درجه: ۹۴٪", "بدون مرجوعی کیفیت"],
     }
+
+
+# ─────── نسخه ۴٫۰: آدرس‌های خریدار برای تکمیل خرید ───────
+class AddressIn(BaseModel):
+    title: str = "خانه"
+    city: str = ""
+    address: str
+    postal_code: str = ""
+    is_default: bool = False
+
+
+@router.get("/addresses")
+def list_addresses(db: Session = Depends(get_db), user: User = Depends(require_role("buyer", "admin"))):
+    rows = db.query(Address).filter(Address.user_id == user.id).order_by(Address.id.desc()).all()
+    return {"addresses": [{"id": a.id, "title": a.title, "city": a.city, "address": a.address,
+                           "postal_code": a.postal_code, "is_default": a.is_default} for a in rows]}
+
+
+@router.post("/addresses", status_code=201)
+def add_address(body: AddressIn, db: Session = Depends(get_db), user: User = Depends(require_role("buyer", "admin"))):
+    if not body.address.strip():
+        raise HTTPException(status.HTTP_422_UNPROCESSABLE_ENTITY, "نشانی لازم است")
+    if body.is_default:
+        for a in db.query(Address).filter(Address.user_id == user.id).all():
+            a.is_default = False
+    a = Address(user_id=user.id, title=body.title.strip() or "خانه", city=body.city.strip(),
+                address=body.address.strip(), postal_code=body.postal_code.strip(), is_default=body.is_default)
+    db.add(a)
+    db.commit()
+    return {"message": "نشانی ذخیره شد", "id": a.id}
+
+
+@router.delete("/addresses/{aid}", status_code=204)
+def del_address(aid: int, db: Session = Depends(get_db), user: User = Depends(require_role("buyer", "admin"))):
+    a = db.get(Address, aid)
+    if not a or a.user_id != user.id:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "نشانی یافت نشد")
+    db.delete(a)
+    db.commit()
+    return Response(status_code=204)

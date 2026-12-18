@@ -2,10 +2,15 @@ import { StrictMode, useEffect, useState } from 'react'
 import { createRoot } from 'react-dom/client'
 import './fonts.css'
 import './styles.css'
+import './v4.css'
 import { AuthProvider, useAuth } from './auth.jsx'
 import { ToastProvider } from './components/ui.jsx'
 import Storefront from './pages/Storefront.jsx'
 import Shop from './pages/Shop.jsx'
+import Cart from './pages/Cart.jsx'
+import Checkout from './pages/Checkout.jsx'
+import { Result, Track } from './pages/ResultTrack.jsx'
+import Account, { TrustPage } from './pages/AccountPages.jsx'
 import Login from './pages/Login.jsx'
 import AppShell from './components/AppShell.jsx'
 import { navigate } from './router.js'
@@ -34,10 +39,16 @@ function Root() {
     )
   }
 
+  /* همه مسیرهای فروشگاه عمومی‌اند — برای مشتری و پرسنل یکسان؛ بک‌آفیس فقط در /app و /login */
   if (path.startsWith('/shop')) return <Shop />
-  /* ویترین و فروشگاه عمومی‌اند؛ بک‌آفیس پرسنل در /app — صفحه ورود در /login */
+  if (path === '/cart') return <Cart />
+  if (path === '/checkout') return <Checkout />
+  if (path === '/order/result') return <Result />
+  if (path === '/track') return <Track />
+  if (path === '/account') return <Account />
+  if (path.startsWith('/pages/')) return <TrustPage slug={path.split('/')[2]} />
+  if (path === '/app') return user ? <AppShell /> : <Login onBack={() => navigate('/')} />
   if (path === '/login') return user ? <AppShell /> : <Login onBack={() => navigate('/')} />
-  if (path === '/app' || (path !== '/' && user)) return user ? <AppShell /> : <Login onBack={() => navigate('/')} />
   return <Storefront />
 }
 

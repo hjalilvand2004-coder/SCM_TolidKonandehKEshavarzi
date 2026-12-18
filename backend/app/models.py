@@ -17,6 +17,7 @@ class User(Base):
     role = Column(String(32), nullable=False, index=True)  # admin|producer|supervisor|worker|accountant|buyer
     phone = Column(String(32), default="")
     active = Column(Boolean, default=True)
+    totp_secret = Column(String(64), default="")  # v4: کلید ورود دومرحله‌ای مدیر
     last_login = Column(DateTime, nullable=True)
     created_at = Column(DateTime, default=datetime.utcnow)
 
@@ -89,6 +90,7 @@ class Product(Base):
     price_rial = Column(Integer, nullable=False)
     stock_kg = Column(Float, default=0)
     active = Column(Boolean, default=True)
+    brand = Column(String(64), default="کشتیار")  # v4: برند برای جستجو
 
     batch = relationship("Batch")
 

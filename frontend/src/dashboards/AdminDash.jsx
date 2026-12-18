@@ -2,11 +2,13 @@
 import { useEffect, useState } from 'react'
 import { api } from '../api.js'
 import { useToast, Kpi, Panel, Chip, Table, Loading, useViewData, fa } from '../components/ui.jsx'
+import StoreOps from './StoreOps.jsx'
 
 const ROLE_CHIPS = { admin: 'vio', producer: 'grn', supervisor: 'sky', worker: 'teal', accountant: 'amb', buyer: 'pink' }
 const ROLE_FA = { admin: 'مدیر سامانه', producer: 'تولیدکننده', supervisor: 'سرپرست برداشت', worker: 'کارگر', accountant: 'حسابدار', buyer: 'خریدار' }
 
 export default function AdminDash({ view }) {
+  if (['orders', 'coupons', 'shipping', 'catalog', 'lowstock', 'funnel', 'audit', 'security', 'site'].includes(view)) return <StoreOps view={view} />
   if (view === 'users') return <Users />
   if (view === 'integ') return <Integ />
   if (view === 'logs') return <Logs />

@@ -9,6 +9,7 @@ import SupervisorDash from '../dashboards/SupervisorDash.jsx'
 import WorkerDash from '../dashboards/WorkerDash.jsx'
 import AccountantDash from '../dashboards/AccountantDash.jsx'
 import BuyerDash from '../dashboards/BuyerDash.jsx'
+import StoreOps from '../dashboards/StoreOps.jsx'
 import WorkDesk from '../pages/WorkDesk.jsx'
 import Ops from '../pages/Ops.jsx'
 import Books from '../pages/Books.jsx'
@@ -16,7 +17,9 @@ import Analytics from '../pages/Analytics.jsx'
 import CommandAgent from './CommandAgent.jsx'
 
 const MENUS = {
-  admin:      { views: AdminDash,      items: [['desk', 'میز کار', '🧭'], ['home', 'پنل مدیریت', '🛡️'], ['analytics', 'گزارش تحلیلی', '🔮'], ['ops', 'عملیات و مالی', '⚙️'], ['books', 'دفاتر قانونی', '📚'], ['users', 'کاربران و نقش‌ها', '👥'], ['integ', 'یکپارچه‌سازی', '🔗'], ['logs', 'لاگ رویدادها', '📜'], ['web', 'وب‌سایت و فروشگاه', '🌐']] },
+  admin:      { views: AdminDash,      items: [['desk', 'میز کار', '🧭'], ['home', 'پنل مدیریت', '🛡️'], ['analytics', 'گزارش تحلیلی', '🔮'], ['ops', 'عملیات و مالی', '⚙️'], ['books', 'دفاتر قانونی', '📚'], ['users', 'کاربران و نقش‌ها', '👥'], ['integ', 'یکپارچه‌سازی', '🔗'], ['logs', 'لاگ رویدادها', '📜'], ['web', 'وب‌سایت (v3)', '🌐'], ['orders', 'سفارش‌های فروشگاه', '🛒'], ['coupons', 'تخفیف و ارسال', '🎟️'], ['catalog', 'کاتالوگ و تنوع', '📦'], ['lowstock', 'کم‌موجودی', '⚠️'], ['funnel', 'قیف خرید', '📈'], ['audit', 'لاگ تغییرات حساس', '🧾'], ['security', 'امنیت', '🔐'], ['site', 'محتوای صفحات v4', '📝']] },
+  content:    { views: StoreOps,       items: [['site', 'محتوای وب‌سایت', '🌐'], ['desk', 'میز کار', '🧭']] },
+  support:    { views: StoreOps,       items: [['orders', 'سفارش‌ها و تیکت‌ها', '🛒'], ['desk', 'میز کار', '🧭']] },
   producer:   { views: ProducerDash,   items: [['desk', 'میز کار', '🧭'], ['home', 'داشبورد', '📊'], ['analytics', 'گزارش تحلیلی', '🔮'], ['land', 'زمین و تولید', '🗺️'], ['labor', 'کارکرد و دستمزد', '👷'], ['harvest', 'برداشت و بچ', '🍇'], ['ops', 'عملیات و فروش', '⚙️'], ['shop', 'فروشگاه', '🛒'], ['reports', 'گزارش‌ها', '📈']] },
   supervisor: { views: SupervisorDash, items: [['desk', 'میز کار', '🧭'], ['plan', 'برنامه برداشت', '🗓️'], ['teams', 'تیم‌ها و ظرفیت', '🧑‍🌾'], ['approve', 'تأیید کارکرد', '✅'], ['ops', 'انبار و قرارداد', '⚙️'], ['quality', 'کیفیت و سورت', '🏷️']] },
   worker:     { views: WorkerDash,     items: [['desk', 'میز کار من', '🧭'], ['today', 'دستور کار امروز', '📋'], ['log', 'ثبت کارکرد', '✍️'], ['pay', 'دستمزد من', '💰']] },
