@@ -105,9 +105,20 @@ _dist = next((c for c in _candidates if os.path.isdir(c)), "")
 if _dist:
     app.mount("/assets", StaticFiles(directory=os.path.join(_dist, "assets")), name="assets")
 
+    @app.middleware("http")
+    async def _hashed_assets_cache(request, call_next):
+        """فایل‌های هش‌دار assets کش دائمی می‌گیرند (StaticFiles خودش هدر کش نمی‌گذارد)"""
+        resp = await call_next(request)
+        if request.url.path.startswith("/assets"):
+            resp.headers.setdefault("Cache-Control", "public, max-age=31536000, immutable")
+        return resp
+
     @app.get("/{path:path}")
     def spa(path: str):
         full = os.path.join(_dist, path)
         if path and os.path.isfile(full):
-            return FileResponse(full)
-        return FileResponse(os.path.join(_dist, "index.html"))  # SPA fallback
+            # فایل‌های هش‌دار Vite برای همیشه کش می‌شوند؛ بقیه (index.html، تصاویر) همیشه بازبینی می‌شوند
+            cc = "public, max-age=31536000, immutable" if path.startswith("assets/") else "no-cache"
+            return FileResponse(full, headers={"Cache-Control": cc})
+        # SPA fallback — no-cache تا به‌روزرسانی نسخه فوراً با یک رفرش به کاربر برسد
+        return FileResponse(os.path.join(_dist, "index.html"), headers={"Cache-Control": "no-cache"})
