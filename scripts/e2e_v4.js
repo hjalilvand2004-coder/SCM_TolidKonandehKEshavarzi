@@ -300,6 +300,16 @@ function totp(secret, step = 30, t = Math.floor(Date.now() / 1000)) {
   ok(bub.includes('زعفران') && bub.includes('تومان'), `ویجت چت — پاسخ قیمت محصول (${bub.slice(0, 34)}…)`)
   ok(await p5.locator('.kst-prod').count() >= 1, 'کارت محصول قابل کلیک در پاسخ دستیار')
   await p5.locator('.kst-chathead .x').click()
+  // دانلود اپلیکیشن — نوار بالای صفحه اصلی + پنجره از سربرگ + لینک مستقیم ریلیز
+  ok(await p5.locator('.b4-apptop').isVisible(), 'نوار دانلود اپلیکیشن در بالای صفحه اصلی')
+  await p5.locator('.b4-headacts .b4-ibtn.app').click()
+  await p5.waitForTimeout(300)
+  ok(await p5.locator('.kst-appmodal').isVisible(), 'پنجره دانلود اپلیکیشن از دکمه سربرگ باز شد')
+  const href = await p5.locator('.kst-appmodal a.kst-appdl').getAttribute('href')
+  ok(href && href.includes('releases/download/v1.0.0-android-app'), 'لینک مستقیم دانلود به ریلیز رسمی اپ (v1.0.0)')
+  await p5.locator('.kst-appmodal .kst-appx').click()
+  await p5.waitForTimeout(250)
+  ok(await p5.locator('.kst-appmodal').count() === 0, 'پنجره دانلود با دکمه بستن بسته شد')
   // دکمه ورود کارکنان → صفحه ورود با نقش‌ها
   await p5.locator('.b4-ibtn.staff').click()
   await p5.waitForTimeout(800)

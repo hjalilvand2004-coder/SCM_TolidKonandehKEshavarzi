@@ -124,6 +124,14 @@ export default function Storefront() {
 
       {/* بنر اصلی چرخان — اسلایدر کشویی با تعویض خودکار هر ۴ ثانیه */}
       <div className="sf-wrap">
+        <section className="b4-apptop" aria-label="دانلود اپلیکیشن اندروید">
+          <span className="ic" aria-hidden="true">📱</span>
+          <div className="tx">
+            <b>اپلیکیشن نیتیو کشتیار۳۶۰ برای اندروید</b>
+            <span>بنر چرخان، فروشگاه و سبد، پیگیری سفارش — نسخه ۱٫۰٫۰</span>
+          </div>
+          <button className="dl" onClick={() => window.dispatchEvent(new Event('open-app-download'))}>دانلود اپلیکیشن</button>
+        </section>
         <HeroSlider hero={content.hero} />
       </div>
 

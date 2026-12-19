@@ -3,6 +3,7 @@ import { useEffect, useState } from 'react'
 import { navigate } from '../router.js'
 import { api } from '../api.js'
 import ChatWidget from '../components/ChatWidget.jsx'
+import AppDownloadModal from '../components/AppDownloadModal.jsx'
 import { addToCart, cartCount, toman, fa, session } from './cart4.js'
 
 export function event(name, productId) {
@@ -53,6 +54,7 @@ export function Header({ cats = [], q = '', setQ, onSearch, simple = false }) {
   return (
     <>
       <ChatWidget />
+      <AppDownloadModal />
       <header className="b4-head">
       <div className="sf-wrap">
         <div className="b4-headin">
@@ -68,6 +70,9 @@ export function Header({ cats = [], q = '', setQ, onSearch, simple = false }) {
             </div>
           </form>
           <div className="b4-headacts">
+            <button className="b4-ibtn app" onClick={() => window.dispatchEvent(new Event('open-app-download'))} aria-label="دانلود اپلیکیشن اندروید">
+              📱<span className="v-hide">اپلیکیشن</span>
+            </button>
             <button className="b4-ibtn staff" onClick={() => navigate('/login')} aria-label="ورود کارکنان">🛡️<span className="v-hide">ورود کارکنان</span></button>
             <button className="b4-ibtn" onClick={() => navigate('/track')} aria-label="پیگیری سفارش">📦<span className="v-hide">پیگیری</span></button>
             <button className="b4-ibtn" onClick={() => navigate('/account')} aria-label="حساب کاربری">👤<span className="v-hide">حساب</span></button>
