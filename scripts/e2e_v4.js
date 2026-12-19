@@ -35,7 +35,7 @@ function totp(secret, step = 30, t = Math.floor(Date.now() / 1000)) {
   const mp = await mob.newPage()
   mp.on('pageerror', (e) => errors.push('S1: ' + String(e.message).slice(0, 120)))
   await mp.goto(BASE + '/', { waitUntil: 'networkidle', timeout: 30000 })
-  ok(await mp.locator('.b4-hero h1').isVisible(), 'پیام روشن فروشگاه در هیرو با CTA')
+  ok(await mp.locator('.b4-slide[aria-hidden="false"] .b4-hero h1').isVisible(), 'پیام روشن فروشگاه در اسلاید فعال بنر چرخان')
   await mp.fill('.b4-searchbox input', 'انار')
   await mp.press('.b4-searchbox input', 'Enter')
   await mp.waitForTimeout(900)
@@ -249,18 +249,40 @@ function totp(secret, step = 30, t = Math.floor(Date.now() / 1000)) {
   // هدف لمسی ۴۴px
   const btnH = await p5.evaluate(() => { const b = document.querySelector('.b4-searchbox button'); return b.getBoundingClientRect().height })
   ok(btnH >= 30 && (await p5.evaluate(() => document.querySelector('.b4-btn-primary') ? document.querySelector('.b4-btn-primary').getBoundingClientRect().height >= 44 : true)), `ارتفاع دکمه‌ها مطابق هدف لمسی (${Math.round(btnH)}px سرچ، ≥۴۴px اصلی)`)
-  // هم‌ترازی بخش‌ها: عنوان‌ها وسط‌چین و چیپ‌های دسته وسط (رفع ناترازی)
+  // هم‌ترازی بخش‌ها: عنوان‌ها وسط‌چین، چیپ‌های دسته وسط و قاب هر بخش در وسط صفحه (رفع ناترازی)
   await p5.goto(BASE + '/', { waitUntil: 'networkidle' })
   const align = await p5.evaluate(() => {
     const sh = document.querySelector('.b4-sechead')
     const cats = document.querySelector('.b4-cats')
+    const cw = document.documentElement.clientWidth
+    const offs = [...document.querySelectorAll('.b4-sec, .b4-slider')].map((el) => {
+      const r = el.getBoundingClientRect()
+      return Math.round(r.left + r.width / 2 - cw / 2)
+    })
     return {
       head: sh ? getComputedStyle(sh).alignItems : '', txt: sh ? getComputedStyle(sh).textAlign : '',
-      cats: cats ? getComputedStyle(cats).justifyContent : '',
+      cats: cats ? getComputedStyle(cats).justifyContent : '', offs,
     }
   })
   ok(align.head === 'center' && align.txt === 'center', `عنوان و زیرنویس بخش‌ها وسط‌چین (${align.head}/${align.txt})`)
   ok(align.cats === 'center', `چیپ‌های دسته وسط‌چین — بدون ستون خالی (${align.cats})`)
+  ok(align.offs.length >= 5 && align.offs.every((d) => Math.abs(d) < 40),
+    `قاب همه بخش‌ها در وسط صفحه — بدون خالی‌ماندن یک سمت (${align.offs.join(', ')})`)
+  // اسلایدر بنر: ۴ اسلاید، تعویض خودکار ۴ ثانیه‌ای کشویی، نقطه‌های ناوبری و فلش‌ها
+  const dots = await p5.locator('.b4-sdot').count()
+  ok(dots === 4 && await p5.locator('.b4-slide').count() === 4, `اسلایدر با ${dots} اسلاید و نقطه‌های ناوبری`)
+  const tr = () => p5.evaluate(() => getComputedStyle(document.querySelector('.b4-slidetrack')).transform)
+  const on = () => p5.evaluate(() => [...document.querySelectorAll('.b4-sdot')].findIndex((d) => d.classList.contains('on')))
+  const t0 = await tr(); const i0 = await on()
+  await p5.waitForTimeout(4600)
+  const t1 = await tr(); const i1 = await on()
+  ok(t0 !== t1 && i1 === (i0 + 1) % 4, `تعویض خودکار اسلاید پس از ۴ ثانیه با حرکت کشویی (نقطه ${i0}→${i1})`)
+  await p5.locator('.b4-sarr.next').click()
+  await p5.waitForTimeout(900)
+  ok(await on() === (i1 + 1) % 4 && (await tr()) !== t1, 'فلش‌های قبلی/بعدی اسلایدر کار می‌کند')
+  await p5.locator('.b4-sdot').first().click()
+  await p5.waitForTimeout(900)
+  ok(await on() === 0, 'نقطه‌های اسلایدر به اسلاید موردنظر می‌برند')
   // دکمه ورود کارکنان → صفحه ورود با نقش‌ها
   await p5.locator('.b4-ibtn.staff').click()
   await p5.waitForTimeout(800)

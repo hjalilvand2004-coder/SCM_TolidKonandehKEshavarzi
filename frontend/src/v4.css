@@ -57,6 +57,20 @@
 .b4-heroimg img { height: 88%; width: auto; object-fit: contain; border-radius: var(--b-r); box-shadow: 0 24px 48px rgba(0,0,0,.35); }
 @media (min-width: 900px) { .b4-heroimg { display: flex; } }
 
+/* ─── اسلایدر هیرو — تعویض خودکار هر ۴ ثانیه با حرکت کشویی، نقطه‌های ناوبری، فلش، توقف با هاور، سوایپ لمسی ─── */
+.b4-slider { position: relative; margin: var(--sp-4) 0; overflow: hidden; }
+.b4-slidetrack { display: flex; transition: transform .65s cubic-bezier(.33, 0, .2, 1); }
+.b4-slide { min-width: 100%; }
+.b4-slide .b4-hero { margin: 0; height: 100%; }
+.b4-sarr { position: absolute; top: 50%; transform: translateY(-50%); width: 44px; height: 44px; border-radius: 50%; border: none; background: rgba(255, 255, 255, .92); color: #134E4A; font-size: 1.3rem; font-family: inherit; cursor: pointer; z-index: 2; box-shadow: 0 4px 14px rgba(0, 0, 0, .28); display: flex; align-items: center; justify-content: center; transition: .15s; }
+.b4-sarr:hover { background: #fff; }
+.b4-sarr.prev { right: 14px; }
+.b4-sarr.next { left: 14px; }
+.b4-sdots { position: absolute; bottom: 14px; left: 50%; transform: translateX(-50%); display: flex; gap: 8px; z-index: 2; }
+.b4-sdot { width: 10px; height: 10px; border-radius: 99px; border: none; padding: 0; background: rgba(255, 255, 255, .45); cursor: pointer; transition: .25s; }
+.b4-sdot.on { background: #fff; width: 28px; }
+@media (max-width: 639px) { .b4-sarr { display: none; } }
+
 /* ─── دکمه‌ها — یک اقدام غالب در هر ناحیه، همه حالت‌ها ─── */
 .b4-btn { display: inline-flex; align-items: center; justify-content: center; gap: var(--sp-2); min-height: 44px; padding: 10px 22px; border-radius: 10px; border: none; font-family: inherit; font-size: .95rem; font-weight: 700; cursor: pointer; transition: .15s; }
 .b4-btn-primary { background: var(--b-action); color: #fff; }
@@ -95,7 +109,8 @@
 .b4-badge.off { background: var(--b-soft); color: var(--b-ink2); border: 1px solid var(--b-line); }
 
 /* ─── بخش‌های صفحه اصلی — عنوان، زیرنویس و لینک یک مجموعه وسط‌چین (رفع ناترازی) ─── */
-.b4-sec { margin: var(--sp-5) 0; }
+/* فقط حاشیه عمودی — حاشیه‌های افقی auto از sf-wrap حفظ می‌شود تا قاب بخش وسط صفحه بماند */
+.b4-sec { margin-block: var(--sp-5); }
 .b4-sechead { display: flex; flex-direction: column; align-items: center; text-align: center; gap: var(--sp-1); margin-bottom: var(--sp-3); }
 .b4-sechead h2 { margin: 0; font-size: clamp(1.15rem, 3vw, 1.45rem); font-weight: 800; color: var(--b-ink); }
 .b4-sechead .sub { font-size: .82rem; color: var(--b-ink2); }
@@ -110,6 +125,7 @@
 .b4-serv { display: flex; align-items: center; gap: var(--sp-2); background: var(--b-card); border: 1px solid var(--b-line); border-radius: var(--b-r); padding: var(--sp-3); font-size: .82rem; color: var(--b-ink2); font-weight: 600; }
 .b4-serv .ic { font-size: 1.3rem; }
 .b4-about { background: var(--b-card); border: 1px solid var(--b-line); border-radius: var(--b-r-lg); padding: var(--sp-4); }
+.b4-about h2 { text-align: center; }
 .b4-about p { color: var(--b-ink2); line-height: 2.2; font-size: .92rem; text-align: justify; }
 .b4-stats { display: grid; grid-template-columns: repeat(2, 1fr); gap: var(--sp-2); margin-top: var(--sp-3); }
 @media (min-width: 768px) { .b4-stats { grid-template-columns: repeat(4, 1fr); } }
