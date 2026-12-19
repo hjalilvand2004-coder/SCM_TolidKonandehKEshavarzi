@@ -142,6 +142,8 @@
 .b4-footer a, .b4-footer button { font-size: .84rem; color: var(--b-ink2); background: none; border: none; padding: 0; cursor: pointer; font-family: inherit; text-align: right; min-height: 28px; }
 .b4-footer a:hover, .b4-footer button:hover { color: var(--b-action); }
 .b4-copy { border-top: 1px solid var(--b-line); margin-top: var(--sp-4); padding-top: var(--sp-3); font-size: .76rem; color: #94a3b8; text-align: center; }
+/* نشان نسخه در فوتر — تشخیص سریع نسخه در حال اجرا */
+.b4-ver { display: inline-flex; align-items: center; margin-inline-start: var(--sp-2); padding: 2px 12px; border: 1px solid var(--b-line); border-radius: 99px; background: var(--b-soft); color: var(--b-action); font-weight: 700; }
 
 /* ─── breadcrumb ─── */
 .b4-crumb { display: flex; align-items: center; gap: var(--sp-1); flex-wrap: wrap; font-size: .8rem; color: #94a3b8; padding: var(--sp-3) 0; }

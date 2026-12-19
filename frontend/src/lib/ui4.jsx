@@ -88,9 +88,13 @@ export function Header({ cats = [], q = '', setQ, onSearch, simple = false }) {
   )
 }
 
-/* فوتر کامل — صفحات اعتماد، تماس، شرایط ارسال و مرجوعی در دسترس */
+/* فوتر کامل — صفحات اعتماد، تماس، شرایط ارسال و مرجوعی در دسترس + نمایش نسخه سامانه */
 export function Footer({ content }) {
   const c = content || {}
+  const [ver, setVer] = useState('')
+  useEffect(() => {
+    api.get('/api/health').then((d) => setVer(String(d.version || '').replace(/\./g, '٫'))).catch(() => {})
+  }, [])
   const page = (slug, label) => (
     <li><a href={`/pages/${slug}`} onClick={(e) => { e.preventDefault(); navigate(`/pages/${slug}`) }}>{label}</a></li>
   )
@@ -136,7 +140,10 @@ export function Footer({ content }) {
             </ul>
           </div>
         </div>
-        <div className="b4-copy">فروشگاه کشتیار — مجموعه کشت و صنعت کشتیار © ۱۴۰۵ | تمام قیمت‌ها به تومان</div>
+        <div className="b4-copy">
+          فروشگاه کشتیار — مجموعه کشت و صنعت کشتیار © ۱۴۰۵ | تمام قیمت‌ها به تومان
+          {ver && <span className="b4-ver" title="نسخه در حال اجرای سامانه">نسخه {ver}</span>}
+        </div>
       </div>
     </footer>
   )

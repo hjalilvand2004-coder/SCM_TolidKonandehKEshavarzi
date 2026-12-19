@@ -283,6 +283,8 @@ function totp(secret, step = 30, t = Math.floor(Date.now() / 1000)) {
   await p5.locator('.b4-sdot').first().click()
   await p5.waitForTimeout(900)
   ok(await on() === 0, 'نقطه‌های اسلایدر به اسلاید موردنظر می‌برند')
+  const ver = await p5.locator('.b4-ver').first().textContent()
+  ok(ver && ver.includes('نسخه'), `نشان نسخه در فوتر صفحه (${(ver || '').trim()})`)
   // دکمه ورود کارکنان → صفحه ورود با نقش‌ها
   await p5.locator('.b4-ibtn.staff').click()
   await p5.waitForTimeout(800)
