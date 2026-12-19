@@ -285,6 +285,21 @@ function totp(secret, step = 30, t = Math.floor(Date.now() / 1000)) {
   ok(await on() === 0, 'نقطه‌های اسلایدر به اسلاید موردنظر می‌برند')
   const ver = await p5.locator('.b4-ver').first().textContent()
   ok(ver && ver.includes('نسخه'), `نشان نسخه در فوتر صفحه (${(ver || '').trim()})`)
+  // دستیار هوشمند — API مستقیم + ویجت چت شناور
+  const ast = await p5.evaluate(async () => {
+    const r = await fetch('/api/shop/assistant', { method: 'POST', headers: { 'Content-Type': 'application/json' }, body: JSON.stringify({ message: 'هزینه ارسال چقدره؟' }) })
+    const d = await r.json()
+    return d.intent + '|' + (d.reply || '').slice(0, 30)
+  })
+  ok(ast.startsWith('shipping'), `دستیار هوشمند API — پاسخ از روش‌های واقعی ارسال (${ast.slice(0, 26)})`)
+  await p5.locator('.kst-chatfab').click()
+  await p5.locator('.kst-chatform input').fill('قیمت زعفران؟')
+  await p5.locator('.kst-chatform button').click()
+  await p5.waitForTimeout(1400)
+  const bub = await p5.locator('.kst-msg.bot .kst-bubble').last().textContent()
+  ok(bub.includes('زعفران') && bub.includes('تومان'), `ویجت چت — پاسخ قیمت محصول (${bub.slice(0, 34)}…)`)
+  ok(await p5.locator('.kst-prod').count() >= 1, 'کارت محصول قابل کلیک در پاسخ دستیار')
+  await p5.locator('.kst-chathead .x').click()
   // دکمه ورود کارکنان → صفحه ورود با نقش‌ها
   await p5.locator('.b4-ibtn.staff').click()
   await p5.waitForTimeout(800)

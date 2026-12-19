@@ -440,3 +440,162 @@ def sitemap(db: Session = Depends(get_db)):
 def robots():
     return ("User-agent: *\nAllow: /\nDisallow: /app\nDisallow: /login\n"
             "Sitemap: http://188.212.96.235:8076/api/shop/sitemap.xml\n")
+
+
+# ── دستیار هوشمند فروشگاه — پاسخ مشتریان از روی داده واقعی سایت (قیمت/ارسال/مرجوعی/پیگیری/سوالات) ──
+class AssistantIn(BaseModel):
+    message: str = Field(min_length=1, max_length=500)
+
+
+_ASSISTANT_CHIPS = ["قیمت محصولات", "هزینه ارسال", "شرایط مرجوعی", "پیگیری سفارش", "ساعت کاری و تماس"]
+_STOPWORDS = {"چقدر", "چند", "قیمت", "قیمتش", "بها", "چیه", "چیست", "است", "لطفا", "میخوام", "میخوام", "بدون",
+              "با", "برای", "از", "به", "و", "در", "که", "که", "را", "نیست", "هست", "داره", "دارید", "میشه",
+              "کنم", "چه", "کجا", "چطور", "چگونه", "پس", "هم", "یک", "ی", "تا", "رو", "های", "این", "اون",
+              "حدود", "میشه", "میخواستم", "میخام", "میشه", "اند", "است", "تومان", "ریال", "دوست", "داری"}
+
+
+def _toman_fa(r: int) -> str:
+    t = f"{r // 10:,}".replace(",", "٬")
+    return f"{to_fa_digits(t)} تومان"
+
+
+def _assistant_products(db, tokens):
+    """جستجوی محصول با نشانه‌های پرسش — خروجی: تا ۳ محصول با کمترین قیمت تنوع فعال"""
+    tks = [fa_key(t) for t in tokens if len(t) > 1]
+    out = []
+    for p in db.query(Product).filter(Product.active == True).all():  # noqa: E712
+        nk = fa_key(p.name)
+        if tks and not any(t in nk or nk in t for t in tks):
+            continue
+        vs = [v for v in _variants(db, p.id) if v.active and v.stock_kg > 0] or _variants(db, p.id)
+        if not vs:
+            continue
+        imgs = _images(db, p.id)
+        out.append({"id": p.id, "name": p.name, "price_rial": min(v.price_rial for v in vs),
+                    "img": imgs[0].url if imgs else "", "category": category_of(p)})
+    out.sort(key=lambda x: x["price_rial"])
+    return out[:3]
+
+
+@router.post("/assistant")
+def shop_assistant(body: AssistantIn, db: Session = Depends(get_db)):
+    q = fa_norm(body.message)
+    ql = q.lower()
+    content = get_content(db)
+    faqs = content.get("faq", [])
+    contact = content.get("contact", {})
+    chips = list(_ASSISTANT_CHIPS)
+    extra = {}
+    tokens = [t for t in q.split(" ") if t and t not in _STOPWORDS]
+    code_m = re.search(r"[A-Z]{1,3}\d{1,3}-\d{1,4}", body.message.upper())
+    phone_m = re.search(r"09\d{9}", q)
+    has = lambda *ws: any(w in ql for w in ws)  # noqa: E731
+
+    # ۱) سلام و آغاز گفت‌وگو
+    if has("سلام", "درود", "وقت بخیر", "hello", "hi") and len(tokens) <= 2:
+        return {"intent": "greet", "chips": chips,
+                "reply": "سلام و خوش‌آمد! 🌾 من دستیار کشتیار هستم.\nدرباره قیمت‌ها، ارسال، مرجوعی، کد بچ یا پیگیری سفارش هرچه بپرسید پاسخ می‌گیرید؛ یا یکی از پیشنهادها را بزنید."}
+    if has("ممنون", "مرسی", "سپاس", "خداحافظ", "بدرود"):
+        return {"intent": "bye", "chips": chips, "reply": "خواهش می‌کنم! خرید خوبی داشته باشید 🌾\nهر وقت سوالی شد همین‌جا هستم."}
+
+    # ۲) پیگیری سفارش — کد (+ تلفن برای احراز مالکیت، مثل صفحه پیگیری)
+    if code_m:
+        intent = "track"
+        o = db.query(StoreOrder).filter(StoreOrder.code == code_m.group(0)).first()
+        if not o:
+            reply = f"سفارشی با کد {code_m.group(0)} پیدا نشد؛ کد را از پیامک تأیید سفارش ببینید (مثل SO2-201)."
+        elif not phone_m:
+            reply = "کد سفارش را دیدم. برای حفظ حریم خصوصی و احراز مالکیت، شماره تلفن ثبت‌شده در همان سفارش را هم بفرستید (مثال: 09120000000)."
+            chips = ["ساعت کاری و تماس"] + chips[:2]
+        elif fa_key(_norm_phone(phone_m.group(0))) != fa_key(o.guest_phone):
+            reply = "این شماره با تلفن ثبت‌شده در سفارش مطابقت ندارد. مالک سفارش فقط با همان شماره می‌تواند وضعیت را ببیند."
+        else:
+            items_n = len(db.query(StoreOrderItem).filter(StoreOrderItem.order_id == o.id).all())
+            reply = (f"سفارش {o.code} — وضعیت فعلی: {STATUS_FA.get(o.status, o.status)}\n"
+                     f"مبلغ کل: {_toman_fa(o.total_rial)} | اقلام: {to_fa_digits(items_n)} مورد\n"
+                     + (f"کد رهگیری مرسوله: {to_fa_digits(o.tracking_code)}" if o.tracking_code else "هنوز کد رهگیری مرسوله صادر نشده است.")
+                     + "\nجزئیات کامل و تاریخچه مراحل در صفحه «پیگیری سفارش» همین کد.")
+            extra["order"] = {"code": o.code, "status": o.status, "status_fa": STATUS_FA.get(o.status, o.status),
+                              "tracking_code": o.tracking_code or "", "total_rial": o.total_rial}
+        return {"intent": intent, "chips": chips, "reply": reply, **extra}
+
+    # ۳) قیمت و محصولات — جستجو روی نام واقعی کالاها؛ «چقدر/قیمت» بی‌هدف، پیش از شاخه ارسال نمی‌گیرد
+    prods = _assistant_products(db, tokens)
+    if prods:
+        lines = [f"• {p['name']} — از {_toman_fa(p['price_rial'])}" for p in prods]
+        return {"intent": "price", "chips": chips,
+                "reply": ("قیمت‌های به‌روز فروشگاه (تومان):\n" + "\n".join(lines)
+                          + "\nبرای دیدن تنوع‌های بسته‌بندی و عکس‌ها، کارت محصول را باز کنید."),
+                "products": prods}
+
+    # ۳٫۵) ارسال و هزینه و زمان آن — از روش‌های واقعی ثبت‌شده (پیش از شاخه عمومی قیمت تا «هزینه ارسال چقدره؟» خطا نگیرد)
+    if has("ارسال", "پست", "پیک", "باربری", "تحویل", "چند روز", "لوجستیک", "مرسوله"):
+        ms = db.query(ShippingMethod).filter(ShippingMethod.active == True).order_by(ShippingMethod.sort).all()  # noqa: E712
+        lines = [f"• {m.name}: {_toman_fa(m.cost_rial)} | {m.eta_fa}"
+                 + (f" | رایگان بالای {_toman_fa(m.free_over_rial)}" if m.free_over_rial else "")
+                 for m in ms]
+        return {"intent": "shipping", "chips": chips,
+                "reply": "روش‌های ارسال و هزینه دقیق هر کدام (پیش از پرداخت هم نمایش داده می‌شود):\n" + "\n".join(lines)
+                         + "\nبسته‌های میوه با بسته‌بندی هوادار و کارتن سورت ارسال می‌شوند."}
+
+    # ۳٫۶) قیمت عمومی — وقتی نام محصول ذکر نشده
+    if has("قیمت", "چند", "چقدر", "بها", "ارزان", "گران", "خرید"):
+        allp = _assistant_products(db, [])[:4]
+        lines = [f"• {p['name']} — از {_toman_fa(p['price_rial'])}" for p in allp]
+        return {"intent": "price", "chips": chips, "products": allp,
+                "reply": ("همه قیمت‌ها به تومان است. لیست کالاها:\n" + "\n".join(lines)
+                          + "\nنام محصول را بگویید تا دقیق‌تر راهنمایی کنم (مثلاً «قیمت زعفران»).")}
+
+    # ۵) مرجوعی و بازپرداخت
+    if has("مرجوع", "برگشت", "بازگشت", "بازپرداخت", "گارانتی", "ضمانت", "پس دادن"):
+        return {"intent": "return", "chips": chips,
+                "reply": "تا ۷ روز پس از تحویل، در صورت مغایرت کیفیت، از صفحه «پیگیری سفارش» یا «پشتیبانی» درخواست مرجوعی ثبت کنید؛ "
+                         "پس از تأیید کیفیت، وجه بازپرداخت می‌شود و کالا به انبار برمی‌گردد."}
+
+    # ۶) کد بچ و رهگیری اصالت
+    if has("بچ", "رهگیری", "اصالت", "قطعه", "برداشت"):
+        return {"intent": "batch", "chips": chips,
+                "reply": "کد بچ، شناسه یکتای هر محموله برداشت است که روی بسته و صفحه محصول درج می‌شود؛ "
+                         "با آن می‌دانید محصول از کدام قطعه باغ و در چه تاریخی برداشت شده. در صفحه محصول، بخش «کد بچ» آن را ببینید."}
+
+    # ۷) کوپن و تخفیف — از کدهای واقعی فعال
+    if has("تخفیف", "کوپن", "حراج", "کد تخفیف"):
+        c = db.query(Coupon).filter(Coupon.active == True).first()  # noqa: E712
+        if c:
+            val = f"{to_fa_digits(c.value)}٪" if c.kind == "percent" else _toman_fa(c.value)
+            return {"intent": "coupon", "chips": chips,
+                    "reply": f"کد تخفیف فعال: «{c.code}» — {val} تخفیف برای سفارش بالای {_toman_fa(c.min_purchase_rial)}؛ "
+                             f"در مرحله پرداخت در قسمت «کد تخفیف» وارد کنید."}
+        return {"intent": "coupon", "chips": chips, "reply": "فعلاً کد تخفیف فعالی نداریم؛ تخفیف‌های بعدی را در همین چت و صفحه اصلی اعلام می‌کنیم."}
+
+    # ۸) تماس و ساعت کاری
+    if has("تماس", "تلفن", "شماره", "ساعت", "نشانی", "آدرس", "نشانی", "اینستاگرام", "پشتیبانی", "کارشناس", "انسانی"):
+        return {"intent": "contact", "chips": chips,
+                "reply": f"تلفن پشتیبانی: {contact.get('phone', '')} ({contact.get('hours', '')})\n"
+                         f"نشانی: {contact.get('address', '')}\nاینستاگرام: {contact.get('instagram', '')}"}
+
+    # ۹) خرید مهمان و حساب کاربری
+    if has("ثبت‌نام", "ثبت نام", "حساب", "عضویت", "لاگین", "ورود"):
+        return {"intent": "guest", "chips": chips,
+                "reply": "خرید بدون ثبت‌نام ممکن است — تکمیل خرید مهمان فقط با نام، تلفن و نشانی. "
+                         "با کد سفارش و شماره تلفن، وضعیت سفارش را هر لحظه در صفحه «پیگیری سفارش» ببینید."}
+
+    # ۱۰) واحد پول
+    if has("تومان", "ریال"):
+        return {"intent": "currency", "chips": chips,
+                "reply": "همه قیمت‌های سایت و پنل به تومان و یکدست است؛ مبلغ نهایی پیش از پرداخت شفاف نمایش داده می‌شود."}
+
+    # ۱۱) جای‌گذاری هوشمند روی سوالات متداول — بیشترین اشتراک واژه
+    qks = {fa_key(t) for t in tokens if len(t) > 1}
+    best, bs = None, 0
+    for f in faqs:
+        s = len(qks & {fa_key(w) for w in fa_norm(f["q"] + " " + f["a"]).split(" ") if len(w) > 1})
+        if s > bs:
+            best, bs = f, s
+    if best and bs >= 1:
+        return {"intent": "faq", "chips": chips, "reply": f"{best['a']}"}
+
+    # ۱۲) پاسخ عمومی
+    return {"intent": "other", "chips": chips,
+            "reply": "برای این پرسش پاسخ آماده‌ای ندارم؛ ولی همکاران ما در پشتیبانی راهنمایتان هستند:\n"
+                     f"تلفن {contact.get('phone', '')} ({contact.get('hours', '')}) — یا از صفحه «تماس با ما» پیام بگذارید."}

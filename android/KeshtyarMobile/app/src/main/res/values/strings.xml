@@ -1,0 +1,14 @@
+<resources>
+    <string name="app_name">کشتیار۳۶۰</string>
+    <string name="tab_home">خانه</string>
+    <string name="tab_shop">فروشگاه</string>
+    <string name="tab_cart">سبد خرید</string>
+    <string name="tab_track">پیگیری سفارش</string>
+    <string name="search_hint">جستجوی محصول…</string>
+    <string name="add_to_cart">افزودن به سبد</string>
+    <string name="checkout_note">تکمیل پرداخت در نسخه وب — سبد شما حفظ می‌شود</string>
+    <string name="track_title">پیگیری سفارش</string>
+    <string name="track_hint_code">کد سفارش (مثال: SO2-201)</string>
+    <string name="track_hint_phone">شماره تلفن ثبت‌شده</string>
+    <string name="empty_cart">سبد شما خالی است — از فروشگاه شروع کنید 🌾</string>
+</resources>

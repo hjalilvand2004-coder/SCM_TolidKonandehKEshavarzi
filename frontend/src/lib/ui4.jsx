@@ -2,6 +2,7 @@
 import { useEffect, useState } from 'react'
 import { navigate } from '../router.js'
 import { api } from '../api.js'
+import ChatWidget from '../components/ChatWidget.jsx'
 import { addToCart, cartCount, toman, fa, session } from './cart4.js'
 
 export function event(name, productId) {
@@ -50,7 +51,9 @@ export function Header({ cats = [], q = '', setQ, onSearch, simple = false }) {
     return () => window.removeEventListener('cartchange', on)
   }, [])
   return (
-    <header className="b4-head">
+    <>
+      <ChatWidget />
+      <header className="b4-head">
       <div className="sf-wrap">
         <div className="b4-headin">
           <button className="b4-logo" onClick={() => navigate('/')} aria-label="کشتیار — صفحه اصلی">
@@ -85,6 +88,7 @@ export function Header({ cats = [], q = '', setQ, onSearch, simple = false }) {
         )}
       </div>
     </header>
+    </>
   )
 }
 

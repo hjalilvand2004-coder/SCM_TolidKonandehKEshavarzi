@@ -12,7 +12,8 @@ from sqlalchemy import inspect, text
 
 from .database import SessionLocal, engine
 from .models import Product, SystemLog, User
-from .models_v4 import (Coupon, ProductImage, ProductVariant, ShippingMethod)
+from .models_v4 import (Coupon, ProductImage, ProductVariant, ShippingMethod,
+                        StoreOrder, StoreOrderItem)
 
 
 def _totp(secret_b32: str, step: int = 30, digits: int = 6, t: int = None) -> str:
@@ -101,6 +102,25 @@ def seed_v4_if_empty(db) -> bool:
     # ۴) کوپن واقعی قابل آزمایش — ۱۰٪ با حداقل خرید ۲۰۰ هزار تومان و سقف ۱۰۰ بار
     if db.query(Coupon).count() == 0:
         db.add(Coupon(code="NOWRUZ1405", kind="percent", value=10, min_purchase_rial=2_000_000, max_uses=100))
+
+    # ۴٫۵) سفارش نمونه برای نمایش پیگیری و آزمایش دستیار — قیمت لحظه ثبت همان قیمت قدیمی است (اسنپ‌شات تاریخی)
+    if db.query(StoreOrder).count() == 0:
+        v0 = db.query(ProductVariant).order_by(ProductVariant.id).first()
+        if v0 is not None:
+            ship0 = db.query(ShippingMethod).order_by(ShippingMethod.sort).first()
+            so = StoreOrder(code="SO1-101", guest_name="مشتری نمونه", guest_phone="09120000111",
+                            city="زرین‌دشت", address="خیابان اصلی، مجتمع کشت و صنعت کشتیار، پلاک ۱",
+                            items_subtotal_rial=v0.price_rial, shipping_cost_rial=ship0.cost_rial if ship0 else 450_000,
+                            total_rial=v0.price_rial + (ship0.cost_rial if ship0 else 450_000),
+                            shipping_method_id=ship0.id if ship0 else None,
+                            shipping_name=ship0.name if ship0 else "پست پیشتاز سراسری",
+                            tracking_code="PST-1405-88123", status="shipped", payment_status="paid")
+            db.add(so)
+            db.flush()
+            db.add(StoreOrderItem(order_id=so.id, variant_id=v0.id, product_id=v0.product_id,
+                                  name=v0.label, sku=v0.sku, qty=1, unit_price_rial=v0.price_rial,
+                                  line_total_rial=v0.price_rial))
+
 
     # ۵) نقش‌های عملیاتی جدید: محتوا و پشتیبانی + کلید TOTP مدیر
     from .security import hash_password

@@ -84,10 +84,32 @@ def on_startup():
         s1 = seed_if_empty(db)
         s2 = seed_v3_if_empty(db)
         s3 = seed_v4_if_empty(db)
+        n = _scale_shop_prices_once(db)
         print(f"✅ بانک اطلاعاتی آماده شد — seed نمایشی: {'انجام شد' if s1 else 'موجود بود'} | "
-              f"داده عملیاتی v3: {'انجام شد' if s2 else 'موجود بود'}")
+              f"داده عملیاتی v3: {'انجام شد' if s2 else 'موجود بود'}"
+              + (f" | قیمت فروشگاه ×۲ ({n} کالا)" if n else ""))
     finally:
         db.close()
+
+
+def _scale_shop_prices_once(db):
+    """بازبینی قیمت ۴٫۰٫۵ — همه قیمت‌های فروشگاه یک‌بار ×۲ (مهاجرت ایدم‌پوتنت با نشانگر در syssettings).
+    روی بانک تازه و بانک قدیمی به یک شکل کار می‌کند؛ اقلام سفارش‌های تاریخی دست‌نخورده می‌ماند."""
+    from .models import Product, SystemSetting
+    from .models_v4 import ProductVariant
+    if db.query(SystemSetting).filter(SystemSetting.key == "prices_doubled_v405").first():
+        return 0
+    n = 0
+    for p in db.query(Product).all():
+        p.price_rial = p.price_rial * 2
+        n += 1
+    for v in db.query(ProductVariant).all():
+        v.price_rial = v.price_rial * 2
+        if v.compare_at_rial:
+            v.compare_at_rial = v.compare_at_rial * 2
+    db.add(SystemSetting(key="prices_doubled_v405", value="1"))
+    db.commit()
+    return n
 
 
 @app.get("/api/health")
